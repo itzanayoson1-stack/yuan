@@ -30,6 +30,12 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
   { // first voyage on a phone, following the goal card: exchange → load → sail → settlement → next choice
     const { page, errors } = await open(browser);
     await page.click('[data-act=start]'); await page.waitForTimeout(300);
+    const w0 = await page.evaluate(() => ({ win: !$('#panel').hidden, scroll: document.documentElement.scrollHeight - innerHeight }));
+    check('게임 화면이 전체 화면 · 처음엔 정보 창 없이 그림만', !w0.win && w0.scroll <= 0, JSON.stringify(w0));
+    await page.click('[data-act=homeinfo]');
+    check('항구 정보 버튼 → 화면 위에 정보 창', await page.evaluate(() => !$('#panel').hidden && /항구 정보/.test($('.winbar').textContent)));
+    await page.click('.winx');
+    check('× 로 창 닫기', await page.evaluate(() => $('#panel').hidden));
     const g0 = await page.textContent('.goal:visible');
     check('오늘의 목표 카드가 첫 할 일을 알려 줌', /첫 의뢰/.test(g0), g0.slice(0, 40));
     await page.click('.goal:visible .gbtn');
@@ -50,9 +56,9 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
     await page.click('#tabs [data-t=map]'); await page.click('[data-v=nea]'); await page.click('[data-v=kr]');
     await page.click('#tabs [data-t=fleet]'); await page.click('[data-act=fsub][data-x=co]');
     check('회사 장부: 운송·부가 수입과 선박 매매가 따로', await page.evaluate(() => /운송 수입/.test(document.body.textContent) && /부가 수입/.test(document.body.textContent) && /선박 매입/.test(document.body.textContent)));
-    await page.click('#tabs [data-t=home]'); await page.click('[data-act=bld][data-b=exchange]'); await page.click('[data-act=extab][data-x=sp]');
+    await page.click('#tabs [data-t=home]'); await page.click('[data-act=bld][data-b=exchange]'); await page.click('#panel [data-act=extab][data-x=sp]');
     check('거래소 중고선 매매 탭', await page.evaluate(() => /매물/.test($('#panel').textContent)));
-    await page.click('[data-act=extab][data-x=tender]');
+    await page.click('#panel [data-act=extab][data-x=tender]');
     check('거래소 입찰 탭 (다음 공고 안내)', await page.evaluate(() => /입찰/.test($('#panel').textContent) && /28일마다/.test($('#panel').textContent)));
     await page.click('[data-act=bld][data-b=""]'); await page.click('[data-act=bld][data-b=teahouse]');
     check('닻 다방: 첫 방문 소개와 선장 구인', await page.evaluate(() => !!document.querySelector('.intro') && document.querySelectorAll('[data-act=hire]').length === 3));
@@ -63,7 +69,7 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
     check('선장 고용 → 배에 선장', await page.evaluate(() => !!S.ships[0].capt));
     // tender: force a notice, bid, and see the result
     await page.evaluate(() => { S.ships.push(Object.assign(JSON.parse(JSON.stringify(S.ships[0])), { id: 99, name: '똑딱 2호', capt: null, loc: S.home, voy: null, cons: [] })); const t = newTender(0.2, 0.5); t.rival = 0.5; t.from = S.home; S.tender = t; render(); });
-    await page.click('[data-act=bld][data-b=""]'); await page.click('[data-act=bld][data-b=exchange]'); await page.click('[data-act=extab][data-x=tender]');
+    await page.click('[data-act=bld][data-b=""]'); await page.click('[data-act=bld][data-b=exchange]'); await page.click('#panel [data-act=extab][data-x=tender]');
     await page.click('[data-act=bid][data-b=mid]');
     check('입찰 응찰', await page.evaluate(() => S.tender.bid === 'mid'));
     await page.evaluate(() => { for (let i = 0; i < 6; i++) tick(); render(); });
@@ -104,7 +110,7 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
   { // 3D library unavailable → 2D chart instead
     const { page, errors } = await open(browser, { blockThree: true });
     await page.click('[data-act=start]'); await page.waitForTimeout(300);
-    const st = await page.evaluate(() => ({ view: UI.view, art: !$('#art').hidden, toggle: !$('#portctl').hidden }));
+    const st = await page.evaluate(() => ({ view: UI.view, art: !$('#art').hidden, toggle: !$('#view3d').hidden }));
     check('3D 라이브러리를 못 불러와도 모항 그림이 나오고 3D 전환 버튼은 숨김', st.view === 'art' && st.art && !st.toggle, JSON.stringify(st));
     await page.click('#tabs [data-t=map]');
     check('3D 없이도 항로 지도', await page.evaluate(() => UI.view === 'kr' && getComputedStyle($('#map')).visibility === 'visible'));

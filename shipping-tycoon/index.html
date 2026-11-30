@@ -55,14 +55,23 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .face.sm { width: 36px; height: 36px; border-width: 1px; }
 .who { display: flex; gap: 10px; align-items: center; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: #0e1822; }
-/* stage = the scene (3D home port or chart) under a glass HUD; sheet = the working panel */
-.app { display: grid; grid-template-columns: minmax(0, 1fr); }
-.stage { position: relative; height: 62vh; min-height: 400px; max-height: 660px; background: var(--sea); overflow: hidden; }
-.sheet { background: linear-gradient(180deg, #221d18, #17130f); padding-block: 14px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; align-content: start; min-width: 0; }
-@media (min-width: 960px) {
-  .app { grid-template-columns: minmax(0, 1fr) 450px; height: 100vh; }
-  .stage { height: 100vh; max-height: none; }
-  .sheet { height: 100vh; overflow-y: auto; border-left: 1px solid rgba(242, 193, 78, 0.25); }
+/* the game fills the screen: the scene (illustration, 3D port or chart) under a glass HUD,
+   and information in a window that floats over the scene only while it is needed */
+html, body { height: 100%; overflow: hidden; margin: 0; }
+.app { height: 100dvh; }
+.stage { position: fixed; inset: 0; background: var(--sea); overflow: hidden; }
+.win { position: absolute; z-index: 4; top: calc(112px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: 12px; width: min(440px, 52vw);
+  overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 12px; align-content: start; min-width: 0; padding: 0 14px 16px;
+  background: rgba(30, 26, 22, 0.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(242, 193, 78, 0.35); border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); }
+.win[hidden] { display: none; }
+.winbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 -14px; padding: 10px 10px 10px 16px; background: rgba(30, 26, 22, 0.97); border-bottom: 1px solid rgba(242, 193, 78, 0.25); border-radius: 14px 14px 0 0; }
+.winbar b { flex: 1; color: var(--gold); font-size: 14.5px; letter-spacing: 0.02em; }
+.winx { border: 1px solid rgba(242, 193, 78, 0.4); background: none; color: var(--gold); width: 32px; height: 32px; border-radius: 8px; font-size: 18px; line-height: 1; }
+.winx:hover { background: var(--gold); color: var(--gold-ink); }
+/* phones: the window rises from the bottom over the scene, leaving the top bar visible */
+@media (max-width: 699px) {
+  .win { left: 8px; right: 8px; width: auto; top: auto; bottom: max(8px, env(safe-area-inset-bottom, 0px)); max-height: calc(100% - 118px - env(safe-area-inset-top, 0px)); border-radius: 16px 16px 12px 12px; }
+  .goal { max-width: none; padding: 7px 10px; } .goal p { font-size: 12.5px; }
 }
 .hudwrap { position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); display: grid; gap: 8px; pointer-events: none; }
 .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -92,11 +101,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .goal .gbar { height: 5px; background: rgba(255, 255, 255, 0.2); border-radius: 3px; overflow: hidden; margin-top: 7px; }
 .goal .gbar i { display: block; height: 100%; background: var(--gold); }
 .goal .gbtn { margin-top: 8px; border: 0; background: var(--gold); color: var(--gold-ink); font-weight: 700; border-radius: 7px; padding: 5px 11px; font-size: 12.5px; }
-.goal2 { max-width: none; display: none; }
-@media (max-width: 599px) { .under .goal { display: none; } .goal2 { display: block; } .p3chip { display: none; } }
+@media (max-width: 599px) { .p3chip { display: none; } }
 .goal small { color: var(--hud-muted); font-size: 11.5px; }
 .mapctl { display: flex; gap: 3px; padding: 3px; }
 .mapctl[hidden] { display: none; }
+.under .goal { flex: 0 1 auto; min-width: 0; } .under .mapctl { flex: none; }
+.mapctl button, .mapctl span { white-space: nowrap; } .mapctl span { display: contents; } .mapctl span[hidden] { display: none; }
 .mapctl button { border: 0; background: none; color: var(--hud-ink); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 .mapctl button.on { background: var(--gold); color: var(--gold-ink); }
 .clock { position: absolute; z-index: 3; left: max(8px, env(safe-area-inset-left, 0px)); bottom: 8px; display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; }
@@ -297,8 +307,8 @@ label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
       </header>
       <div class="under">
         <div class="goal glass" id="goal" hidden></div>
-        <div class="mapctl glass" id="mapctl" hidden><button data-act="mapview" data-v="kr" id="vKr">국내</button><button data-act="mapview" data-v="nea" id="vNea">동북아</button></div>
-        <div class="mapctl glass" id="portctl" hidden><button data-act="portview" data-v="art" id="vArt">그림</button><button data-act="portview" data-v="3d" id="v3d">3D</button></div>
+        <div class="mapctl glass" id="mapctl" hidden><button data-act="mapview" data-v="kr" id="vKr">국내</button><button data-act="mapview" data-v="nea" id="vNea">동북아</button><button data-act="mapwin" id="vList">의뢰 목록</button></div>
+        <div class="mapctl glass" id="portctl" hidden><button data-act="homeinfo" id="vInfo">항구 정보</button><span id="view3d"><button data-act="portview" data-v="art" id="vArt">그림</button><button data-act="portview" data-v="3d" id="v3d">3D</button></span></div>
       </div>
     </div>
     <div class="clock glass">
@@ -308,8 +318,8 @@ label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
       <button data-act="step" aria-label="하루 진행">+1일</button>
       <button id="bSnd" data-act="snd" aria-label="소리 켜기/끄기">♪</button>
     </div>
+    <main class="sheet win" id="panel" hidden></main>
   </section>
-  <main class="sheet" id="panel"></main>
 </div>
 <div id="toast" aria-live="polite"></div>
 <div id="modal" hidden></div>
@@ -961,19 +971,24 @@ function drawArt() {
   const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
   // the free area under the HUD (and the goal card) and above the clock
   // with the goal card on the stage (wide screens) the free area is to its right, under the top bar
-  const B = box.getBoundingClientRect(), card = $('.under .goal'), cardOn = !!sc.avoid && card && !card.hidden && card.offsetWidth > 0;
+  const B = box.getBoundingClientRect(), card = $('.under .goal'), cardOn = !!sc.avoid && card && !card.hidden && card.offsetWidth > 0 && card.offsetWidth < W * 0.45;
   const top = Math.max(0, (cardOn ? $('.hud') : $('.hudwrap')).getBoundingClientRect().bottom - B.top + 4), bot = H - 48, AH = Math.max(120, bot - top);
-  const left = cardOn ? card.getBoundingClientRect().right - B.left + 8 : 0, AW = Math.max(160, W - left);
+  // an open window covers the right side (wide screens) or the lower part (phones)
+  const P = $('#panel'), PR = !P.hidden && P.getBoundingClientRect(), wide = PR && PR.left - B.left > W * 0.3;
+  const left = cardOn ? card.getBoundingClientRect().right - B.left + 8 : 0, right = wide ? PR.left - B.left - 8 : W, AW = Math.max(160, right - left);
+  const bot2 = PR && !wide ? Math.max(top + 120, PR.top - B.top - 8) : bot, AH2 = Math.max(120, bot2 - top);
   const [fx0, fy0, fx1, fy1] = sc.focus, cover = Math.max(W / sc.w, H / sc.h);
-  const k = Math.min(cover, AW / (fx1 - fx0), AH / (fy1 - fy0));
+  const k = Math.min(cover, AW / (fx1 - fx0), AH2 / (fy1 - fy0));
   // centre the focus box in the free area, then slide so the picture covers the stage where it can
-  let ox = left + AW / 2 - (fx0 + fx1) / 2 * k, oy = top + AH / 2 - (fy0 + fy1) / 2 * k;
+  let ox = left + AW / 2 - (fx0 + fx1) / 2 * k, oy = top + AH2 / 2 - (fy0 + fy1) / 2 * k;
   const iw = sc.w * k, ih = sc.h * k;
   ox = iw >= W ? clamp(ox, W - iw, 0) : clamp(ox, 0, W - iw); oy = ih >= H ? clamp(oy, H - ih, 0) : clamp(oy, 0, H - ih);
   img.style.cssText = ''; img.style.width = sc.w + 'px'; img.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
   // signs stay on screen even when their building is cut off at the edge
-  const at = (x, y) => `left:${clamp(ox + x * k, 70, W - 70)}px;top:${clamp(oy + y * k, top + 30, bot - 8)}px`;
-  let h = (sc.pins ? sc.pins() : []).map(pn => {
+  const at = (x, y) => `left:${clamp(ox + x * k, 70, right - 70)}px;top:${clamp(oy + y * k, top + 30, bot2 - 8)}px`;
+  // signs that would sit under the open window are left out
+  const roomy = !PR || wide || PR.top - B.top > top + 140;
+  let h = (roomy && sc.pins ? sc.pins() : []).map(pn => {
     const attrs = pn.b ? `data-act="bld" data-b="${pn.b}"` : pn.ex ? `data-act="extab" data-x="${pn.ex}"` : pn.go ? `data-act="artgo" data-g="${pn.go}"` : `data-act="${pn.act}" ${pn.data || ''}`;
     const on = pn.ex && UI.exTab === pn.ex;
     return `<button class="artlab${on ? ' on' : ''}" style="${at(pn.x, pn.y)}" ${attrs}>${pn.t}${pn.bang ? ` <span class="bang">${pn.bang}</span>` : ''}</button>`;
@@ -998,7 +1013,9 @@ function renderTop() {
   $('#bSnd').classList.toggle('on', SND.on);
   const inMap = UI.view !== 'port3d' && UI.view !== 'art';
   $('#mapctl').hidden = !inMap;
-  $('#portctl').hidden = inMap || !(P3.ok && p3Ready) || (UI.tab === 'home' && !!UI.bld);
+  $('#portctl').hidden = inMap || UI.tab !== 'home' || !!UI.bld;
+  $('#view3d').hidden = !(P3.ok && p3Ready);
+  $('#vInfo').classList.toggle('on', !!UI.homeInfo); $('#vList').classList.toggle('on', !!UI.mapWin);
   $('#vArt').classList.toggle('on', UI.view === 'art'); $('#v3d').classList.toggle('on', UI.view === 'port3d');
   $('#vKr').classList.toggle('on', UI.mapView === 'kr');
   $('#vNea').classList.toggle('on', UI.mapView === 'nea');
@@ -1366,13 +1383,25 @@ function metricsCard() {
   const t = k => m[k] ? `${Math.round(m[k] / 1000)}초` : '아직';
   return `<div class="card"><h3>첫 항차 기록 · 사람 테스트용</h3><table class="trip"><tr><td>첫 의뢰 선적까지</td><td class="r">${t('load')}</td></tr><tr><td>첫 출항까지</td><td class="r">${t('sail')}</td></tr><tr><td>첫 정산까지</td><td class="r">${t('settle')}</td></tr><tr><td>정산 뒤 다음 선택까지</td><td class="r">${t('next')}</td></tr><tr><td>그동안 누른 횟수</td><td class="r">${m.clicksAtNext ?? m.clicks}회</td></tr></table><p class="muted" style="margin:8px 0 0;font-size:12px">이 브라우저에서 새 게임을 시작한 뒤부터 잰 실제 시간입니다.</p></div>`;
 }
+// the window is open only while there is something to read or do in it
+function winOpen() { return UI.tab === 'fleet' || (UI.tab === 'home' && (!!UI.bld || !!UI.homeInfo)) || (UI.tab === 'map' && !!UI.mapWin); }
+function winTitle() {
+  const P = PORTS[UI.port || S.home].name;
+  if (UI.tab === 'home') return UI.bld ? `${P} · ${BLD[UI.bld].name}` : `${P} 항구 정보`;
+  if (UI.tab === 'map') return '항로 · 운송 의뢰';
+  return '선대 관리';
+}
 function renderPanel() {
-  const p = $('#panel'); let h = '';
+  const p = $('#panel'), open = winOpen();
+  p.hidden = !open;
+  if (!open) { p.innerHTML = ''; return; }
+  let h = '';
   if (UI.tab === 'home') h = homePanel();
   else if (UI.tab === 'map') h = portPanel() + forecastCard() + consPanel();
   else { const sh = S.ships.find(s => s.id === UI.ship); h = sh ? shipDetail(sh) : fleetPanel(); }
-  // on phones the goal card sits on top of the sheet instead of over the 3D port
-  p.innerHTML = `<div class="goal goal2 glass">${goalHtml}</div>` + h;
+  const keep = p.scrollTop;
+  p.innerHTML = `<div class="winbar"><b>${winTitle()}</b><button class="winx" data-act="winclose" aria-label="창 닫기">×</button></div>` + h;
+  p.scrollTop = keep;
 }
 // which scene sits behind the HUD: the home port in 3D, or the chart
 function wantedView() {
@@ -1496,10 +1525,13 @@ document.addEventListener('click', ev => {
       break;
     }
     case 'snd': SND.on = !SND.on; try { localStorage.setItem('shipking-snd', SND.on ? '1' : '0'); } catch (e) {} if (SND.on) SND.play('click'); break;
-    case 'tab': UI.tab = el.dataset.t; UI.confirm = null; UI.ship = null; if (UI.tab === 'home') UI.bld = null; $('#panel').scrollTop = 0; break;
-    case 'ship': UI.ship = id; UI.tab = 'fleet'; UI.confirm = null; if (sh && sh.loc) UI.port = sh.loc; break;
-    case 'back': UI.ship = null; UI.confirm = null; break;
-    case 'port': UI.port = el.dataset.p; UI.tab = 'map'; break;
+    case 'tab': UI.tab = el.dataset.t; UI.confirm = null; UI.ship = null; if (UI.tab === 'home') { UI.bld = null; UI.homeInfo = false; } if (UI.tab === 'map') UI.mapWin = false; $('#panel').scrollTop = 0; break;
+    case 'winclose': if (UI.tab === 'home') { UI.bld = null; UI.homeInfo = false; } else if (UI.tab === 'map') UI.mapWin = false; else { UI.tab = 'home'; UI.ship = null; UI.bld = null; } UI.confirm = null; break;
+    case 'homeinfo': UI.homeInfo = !UI.homeInfo; UI.bld = null; $('#panel').scrollTop = 0; break;
+    case 'mapwin': UI.mapWin = !UI.mapWin; $('#panel').scrollTop = 0; break;
+    case 'ship': UI.ship = id; UI.tab = 'fleet'; UI.confirm = null; if (sh && sh.loc) UI.port = sh.loc; $('#panel').scrollTop = 0; break;
+    case 'back': UI.ship = null; UI.confirm = null; $('#panel').scrollTop = 0; break;
+    case 'port': UI.port = el.dataset.p; UI.tab = 'map'; UI.mapWin = true; $('#panel').scrollTop = 0; break;
     case 'fuel': if (sh) doRefuel(sh, Number(el.dataset.f)); break;
     case 'load': if (sh) doLoad(Number(el.dataset.c), sh); break;
     case 'unload': if (sh) doUnload(Number(el.dataset.c), sh); break;
@@ -1524,7 +1556,7 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('change', ev => {
   if (!S) return;
-  if (ev.target.id === 'portSel') { UI.port = ev.target.value; drawMap(); render(); }
+  if (ev.target.id === 'portSel') { UI.port = ev.target.value; $('#panel').scrollTop = 0; drawMap(); render(); }
   if (ev.target.id === 'optPause') { S.autoPause = ev.target.checked; save(); }
   if (ev.target.id === 'optTip') { S.tip = ev.target.checked; save(); }
   if (ev.target.id === 'optDay') { UI.dayMode = ev.target.value; try { localStorage.setItem('shipking-day', UI.dayMode); } catch (e) {} renderTop(); }
@@ -1539,8 +1571,7 @@ function openBld(b, port, shipId) {
   if (port) UI.port = port;
   if (shipId) UI.exShip = shipId;
   if (b === 'exchange') UI.exTab = 'cargo';
-  $('#panel').scrollTop = 0;
-  if (window.innerWidth < 960 && b) $('#panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  UI.homeInfo = false; $('#panel').scrollTop = 0;
 }
 let p3Ready = false;
 function start(data) {
