@@ -44,6 +44,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .art img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
 .artov { position: absolute; inset: 0; pointer-events: none; }
+.artfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* the lighthouse: a beam sweeping 360°, flattened into the picture's isometric ground plane */
 .lh { position: absolute; width: 0; height: 0; pointer-events: none; opacity: 0.4; transition: opacity 0.6s; }
 .lh.night { opacity: 1; }
@@ -325,7 +326,7 @@ body.voy #toast { bottom: auto; top: calc(124px + env(safe-area-inset-top, 0px))
 <div class="app">
   <section class="stage" id="stage">
     <svg id="map" role="img" aria-label="항구와 항로 지도"></svg>
-    <div id="art" class="art" hidden><div class="artbg" id="artBg"></div><img id="artImg" alt="" draggable="false"><div class="lh" id="lh" hidden aria-hidden="true"><div class="lhs"><i></i><i></i></div><b></b></div><div class="artov" id="artOv"></div></div>
+    <div id="art" class="art" hidden><div class="artbg" id="artBg"></div><img id="artImg" alt="" draggable="false"><canvas class="artfx" id="artFx" aria-hidden="true"></canvas><div class="lh" id="lh" hidden aria-hidden="true"><div class="lhs"><i></i><i></i></div><b></b></div><div class="artov" id="artOv"></div></div>
     <div id="p3" class="p3" hidden></div>
     <div class="legend" id="legend"><span>강 항로</span><span class="c">바닷길</span><span class="s">내 배</span></div>
     <div class="hudwrap">
@@ -1139,6 +1140,7 @@ function drawArt() {
   let ox = left + AW / 2 - (fx0 + fx1) / 2 * k, oy = top + AH2 / 2 - (fy0 + fy1) / 2 * k;
   const iw = sc.w * k, ih = sc.h * k;
   ox = iw >= W ? clamp(ox, W - iw, 0) : clamp(ox, 0, W - iw); oy = ih >= H ? clamp(oy, H - ih, 0) : clamp(oy, 0, H - ih);
+  UI.artT = { ox, oy, k, scene: artScene(), W, H };
   img.style.cssText = ''; img.style.width = sc.w + 'px'; img.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
   // signs stay on screen even when their building is cut off at the edge
   const at = (x, y) => `left:${clamp(ox + x * k, 70, right - 70)}px;top:${clamp(oy + y * k, top + 30, bot2 - 8)}px`;
@@ -1153,6 +1155,185 @@ function drawArt() {
   }).join('');
   if (sc.say) { const y = sc.say; h += `<div class="artsay">${faceTag(y.face)}<div><b>${y.who}</b><p>${y.line()}</p></div></div>`; }
   $('#artOv').innerHTML = h;
+}
+
+/* ================= LIVING PORT · moving life drawn over the illustration =================
+   Everything here is drawn in the picture's own pixel coordinates (port_day/port_night, 1376×768) and follows it
+   when it is scaled. Placeholders until Gemini's separate sprites arrive: other companies' ships coming and going
+   twice a "day" (morning and afternoon of a 4-minute harbour clock), the crane lifting cargo, dock workers,
+   mechanics going in and out of the yard, trucks entering and leaving, sparkling water, funnel smoke, gulls. */
+const LIFE = {
+  DAY: 240, // seconds of real time per harbour day
+  A: [0.866, -0.5], B: [0.866, 0.5], // the picture's isometric axes
+  water: [[[0, 330], [75, 330], [80, 420], [700, 690], [1000, 768], [0, 768]], [[1060, 560], [1376, 420], [1376, 768], [1000, 768]]],
+  // other companies' ships: a lane from off-picture to an anchorage; [arrive, leave] as parts of the harbour day
+  ships: [
+    { from: [-260, 820], to: [190, 560], kind: 'steam', hull: '#3c4a57', times: [[0.06, 0.34], [0.55, 0.84]] },
+    { from: [1640, 900], to: [1180, 640], kind: 'coaster', hull: '#6b3a2a', times: [[0.18, 0.46], [0.68, 0.97]] },
+    { from: [-300, 640], to: [60, 438], kind: 'junk', hull: '#5a4028', times: [[0.30, 0.52], [0.78, 0.99]] },
+  ],
+  walkers: [
+    { path: [[1050, 346], [960, 360], [830, 398], [705, 382]], color: '#3d5a80', speed: 22, carry: false },
+    { path: [[870, 284], [862, 322], [760, 334], [650, 304]], color: '#c9a227', hat: '#e8c13a', speed: 18, carry: true, door: true },
+    { path: [[560, 302], [470, 320], [420, 300]], color: '#7a4b32', speed: 16, carry: true },
+    { path: [[640, 184], [646, 240], [720, 300], [800, 310]], color: '#2f4f4f', speed: 20, carry: false, door: true },
+    { path: [[600, 330], [690, 360], [760, 345]], color: '#8a6d3b', speed: 15, carry: true },
+  ],
+  // trucks come out of the yard's big door or round the teahouse, load at the dock, and go back out of sight
+  trucks: [{ path: [[872, 292], [850, 330], [760, 372], [690, 392]], color: '#5f7a4a', speed: 34, wait: 7, offset: 0 },
+           { path: [[735, 222], [790, 262], [880, 318], [985, 352]], color: '#4a6a86', speed: 30, wait: 9, offset: 0.45 }],
+  sparks: null, gulls: [{ y: 90, v: 34, ph: 0 }, { y: 140, v: 26, ph: 2.5 }, { y: 60, v: 40, ph: 5 }],
+};
+function lifeSparks() {
+  if (LIFE.sparks) return LIFE.sparks;
+  const out = [], inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  let seed = 3; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  while (out.length < 140) { const x = r() * 1376, y = 300 + r() * 468; if (LIFE.water.some(P => inPoly(x, y, P))) out.push([x, y, r() * 6.28, 0.6 + r() * 1.2]); }
+  return (LIFE.sparks = out);
+}
+// a point along a polyline, 0..1 of its length, with the heading
+function along(path, f) {
+  let L = 0; const seg = []; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(d); L += d; }
+  let rem = clamp(f, 0, 1) * L;
+  for (let i = 0; i < seg.length; i++) { if (rem <= seg[i] || i === seg.length - 1) { const a = path[i], b = path[i + 1], t = seg[i] ? clamp(rem / seg[i], 0, 1) : 0; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, dx: b[0] - a[0], dy: b[1] - a[1], L }; } rem -= seg[i]; }
+  return { x: path[0][0], y: path[0][1], dx: 1, dy: 0, L };
+}
+const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => clamp(Math.round(v * f), 0, 255)); return `rgb(${c})`; };
+// an isometric box: base centre (x, y), length l along unit f, width w along unit s, height h
+function isoBox(g, x, y, f, s, l, w, h, top, side, front) {
+  const P = (a, b, z) => [x + f[0] * a + s[0] * b, y + f[1] * a + s[1] * b - z];
+  const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
+  const sd = s[1] > 0 ? 1 : -1, fd = f[1] > 0 ? 1 : -1;
+  poly([P(-l / 2, sd * w / 2, 0), P(l / 2, sd * w / 2, 0), P(l / 2, sd * w / 2, h), P(-l / 2, sd * w / 2, h)], side);
+  poly([P(fd * l / 2, -w / 2, 0), P(fd * l / 2, w / 2, 0), P(fd * l / 2, w / 2, h), P(fd * l / 2, -w / 2, h)], front);
+  poly([P(-l / 2, -w / 2, h), P(l / 2, -w / 2, h), P(l / 2, w / 2, h), P(-l / 2, w / 2, h)], top);
+}
+// the sideways axis for something heading along f: the other isometric axis, pointing toward the viewer
+const isoSide = f => Math.abs(f[0] * LIFE.A[0] + f[1] * LIFE.A[1]) > Math.abs(f[0] * LIFE.B[0] + f[1] * LIFE.B[1]) ? LIFE.B : [-LIFE.A[0], -LIFE.A[1]];
+function drawShipSprite(g, x, y, dir, kind, hull, t, night, moving = true) {
+  const f = dir, S = isoSide(f), dk = night ? 0.5 : 1;
+  const bob = Math.sin(t * 1.7 + x * 0.01) * 1.6, roll = Math.sin(t * 1.3 + y * 0.02) * 0.012;
+  const L = kind === 'junk' ? 115 : kind === 'coaster' ? 165 : 195, W = kind === 'junk' ? 30 : kind === 'coaster' ? 40 : 46, H = kind === 'junk' ? 14 : 20, bow = W * 0.9;
+  const P = (a, b, z) => [f[0] * a + S[0] * b, f[1] * a + S[1] * b - z];
+  const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+  g.save(); g.translate(x, y + bob); g.rotate(roll);
+  // shadow and a short wake on the water
+  poly([P(-L / 2 - 6, -W / 2 - 6, -2), P(L / 2 - bow, -W / 2 - 6, -2), P(L / 2 + 8, 0, -2), P(L / 2 - bow, W / 2 + 6, -2), P(-L / 2 - 6, W / 2 + 6, -2)], 'rgba(10,30,40,0.25)');
+  g.strokeStyle = night ? 'rgba(190,210,240,0.45)' : 'rgba(255,255,255,0.7)'; g.lineWidth = 2;
+  for (let i = 0; i < (moving ? 3 : 0); i++) { const o = -L / 2 - 8 - i * 16 - (t * 24 % 16), wd = W / 2 + 4 + i * 6; g.beginPath(); g.moveTo(...P(o, wd, 0)); g.lineTo(...P(o - 10, wd + 6, 0)); g.moveTo(...P(o, -wd, 0)); g.lineTo(...P(o - 10, -wd - 6, 0)); g.stroke(); }
+  // hull: deck outline with a pointed bow, sides drawn far-to-near
+  const deck = [[-L / 2, -W / 2], [L / 2 - bow, -W / 2], [L / 2, 0], [L / 2 - bow, W / 2], [-L / 2, W / 2]];
+  const keel = deck.map(([a, b]) => [a * 0.97 + (a > 0 ? -4 : 3), b * 0.82]);
+  const faces = deck.map((d, i) => { const j = (i + 1) % deck.length; return [P(keel[i][0], keel[i][1], 0), P(keel[j][0], keel[j][1], 0), P(deck[j][0], deck[j][1], H), P(deck[i][0], deck[i][1], H)]; });
+  faces.map((q, i) => ({ q, i, y: q.reduce((a, v) => a + v[1], 0) / 4 })).sort((a, b) => a.y - b.y).forEach(({ q, i }) => {
+    const lit = 0.75 + 0.25 * Math.cos(i * 1.3); poly(q, shade(hull, dk * lit));
+    poly([q[0], q[1], [q[1][0] + (q[2][0] - q[1][0]) * 0.25, q[1][1] + (q[2][1] - q[1][1]) * 0.25], [q[0][0] + (q[3][0] - q[0][0]) * 0.25, q[0][1] + (q[3][1] - q[0][1]) * 0.25]], shade('#8e2b22', dk * lit));
+  });
+  poly(deck.map(([a, b]) => P(a, b, H)), shade('#b38552', dk));
+  g.strokeStyle = shade('#e8dcc0', dk); g.lineWidth = 1.2; g.beginPath(); deck.forEach(([a, b], i) => { const q = P(a * 0.98, b * 0.9, H + 4); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.stroke();
+  if (kind === 'junk') {
+    // a sailing junk: mast and a battened tan sail
+    const m = P(4, 0, H), top = [m[0], m[1] - 92];
+    g.strokeStyle = shade('#4a2f1a', dk); g.lineWidth = 3; g.beginPath(); g.moveTo(...m); g.lineTo(...top); g.stroke();
+    const sail = [[top[0] + 2, top[1] + 6], [top[0] + f[0] * 44 + 2, top[1] + 18 + f[1] * 44], [m[0] + f[0] * 50, m[1] - 16 + f[1] * 50], [m[0] + 2, m[1] - 14]];
+    poly(sail, shade('#c98a4a', dk)); g.strokeStyle = shade('#7a4f28', dk); g.lineWidth = 1;
+    for (let i = 1; i < 5; i++) { const u = i / 5; g.beginPath(); g.moveTo(sail[0][0] + (sail[3][0] - sail[0][0]) * u, sail[0][1] + (sail[3][1] - sail[0][1]) * u); g.lineTo(sail[1][0] + (sail[2][0] - sail[1][0]) * u, sail[1][1] + (sail[2][1] - sail[1][1]) * u); g.stroke(); }
+  } else {
+    // superstructure: cabin with a row of windows, bridge on top, funnel, mast with a flag
+    const cx = -L * 0.12, cab = [cx, 0];
+    const ox = f[0] * cab[0], oy = f[1] * cab[0] - H;
+    isoBox(g, ox, oy, f, S, L * 0.34, W * 0.66, 22, shade('#e6dcc4', dk), shade('#c9bea4', dk), shade('#efe6d0', dk));
+    const win = night ? 'rgba(255,214,120,0.95)' : shade('#4a5a66', 1);
+    for (let i = 0; i < 4; i++) { const q = P(cx - L * 0.13 + i * L * 0.085, W * 0.33, H + 12); g.fillStyle = win; g.fillRect(q[0] - 2.5, q[1] - 3, 5, 5); }
+    isoBox(g, ox + f[0] * L * 0.06, oy - 22 + f[1] * L * 0.06, f, S, L * 0.14, W * 0.5, 14, shade('#f2ead8', dk), shade('#d4c9b0', dk), shade('#f7f0e0', dk));
+    const fu = P(cx - L * 0.1, 0, H + 22);
+    isoBox(g, fu[0], fu[1], f, S, 11, 11, 30, shade('#2a2a2a', dk), shade('#1a1a1a', dk), shade('#222', dk));
+    g.fillStyle = shade('#b23a2a', dk); g.fillRect(fu[0] - 6, fu[1] - 24, 12, 5);
+    const ms = P(L * 0.22, 0, H); g.strokeStyle = shade('#3a2a1a', dk); g.lineWidth = 2; g.beginPath(); g.moveTo(...ms); g.lineTo(ms[0], ms[1] - 58); g.stroke();
+    const wave = Math.sin(t * 5) * 2; poly([[ms[0], ms[1] - 58], [ms[0] + 14, ms[1] - 55 + wave], [ms[0], ms[1] - 50]], shade(kind === 'steam' ? '#2d5d8a' : '#c0392b', dk));
+    if (kind === 'steam') smokeAt(g, fu[0], fu[1] - 30, t, 0.9);
+  }
+  g.restore();
+}
+function smokeAt(g, x, y, t, scale) {
+  for (let i = 0; i < 6; i++) {
+    const a = (t * 0.35 + i / 6) % 1, r = (6 + a * 22) * scale;
+    g.fillStyle = `rgba(90,90,95,${0.35 * (1 - a)})`; g.beginPath(); g.arc(x + a * 40 * scale + Math.sin(t + i) * 3, y - a * 70 * scale, r, 0, 6.29); g.fill();
+  }
+}
+function drawPerson(g, x, y, w, t, i, night) {
+  const step = Math.sin(t * 9 + i), bob = Math.abs(step) * 1.2, dk = night ? 0.55 : 1;
+  g.fillStyle = shade('#2b2b30', dk); g.fillRect(x - 3 + step, y - 9, 2.6, 9); g.fillRect(x + 0.6 - step, y - 9, 2.6, 9);
+  g.fillStyle = shade(w.color, dk); g.fillRect(x - 4, y - 19 - bob, 8, 11);
+  g.fillStyle = shade('#e0b48c', dk); g.fillRect(x - 3, y - 25 - bob, 6, 6);
+  g.fillStyle = shade(w.hat || '#3a3a3a', dk); g.fillRect(x - 3.5, y - 27 - bob, 7, 3);
+  if (w.carry && w._loaded) { g.fillStyle = shade('#b0844f', dk); g.fillRect(x - 5, y - 30 - bob, 10, 7); g.strokeStyle = shade('#6d4b26', dk); g.strokeRect(x - 5, y - 30 - bob, 10, 7); }
+}
+function drawTruck(g, x, y, dx, dy, color, night, load) {
+  const n = Math.hypot(dx, dy) || 1, f = [dx / n, dy / n], S = isoSide(f), dk = night ? 0.55 : 1;
+  const P = (a, b, z) => [x + f[0] * a + S[0] * b, y + f[1] * a + S[1] * b - z];
+  const box = (a, len, wid, z, h, top, side, front) => { const c = P(a, 0, z); isoBox(g, c[0], c[1], f, S, len, wid, h, top, side, front); };
+  const wheel = (a, b) => { const w = P(a, b, 7); g.fillStyle = '#161616'; g.beginPath(); g.ellipse(w[0], w[1], 7.5, 6.5, 0, 0, 6.29); g.fill(); g.fillStyle = '#8a8a8a'; g.beginPath(); g.arc(w[0], w[1], 2.4, 0, 6.29); g.fill(); };
+  g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); const c0 = P(0, 0, 0); g.ellipse(c0[0], c0[1] + 3, 44, 15, Math.atan2(f[1], f[0]), 0, 6.29); g.fill();
+  const near = S[1] > 0 ? 1 : -1;
+  wheel(-20, -near * 15); wheel(22, -near * 15);
+  box(0, 66, 28, 5, 6, shade('#2b2b2b', dk), shade('#1e1e1e', dk), shade('#252525', dk));
+  const parts = [
+    () => { box(-15, 36, 30, 11, 11, shade('#9a7a50', dk), shade('#6d5235', dk), shade('#7c5f3d', dk)); if (load) box(-15, 22, 18, 22, 12, shade('#d2ad72', dk), shade('#9c7a46', dk), shade('#b48d55', dk)); },
+    () => { box(10, 16, 28, 11, 20, shade(color, dk * 1.2), shade(color, dk * 0.78), shade(color, dk)); const wv = P(18.5, 0, 25); g.fillStyle = night ? 'rgba(255,214,120,0.55)' : 'rgba(175,205,220,0.95)'; g.beginPath(); g.ellipse(wv[0], wv[1], 8, 4, Math.atan2(S[1], S[0]), 0, 6.29); g.fill(); },
+    () => box(25, 14, 22, 11, 11, shade(color, dk * 1.1), shade(color, dk * 0.72), shade(color, dk * 0.9)),
+  ];
+  (f[1] < 0 ? parts.slice().reverse() : parts).forEach(fn => fn());
+  wheel(-20, near * 15); wheel(22, near * 15);
+  if (night) { const h = P(33, 0, 14), gr = g.createRadialGradient(h[0], h[1], 1, h[0] + f[0] * 36, h[1] + f[1] * 36, 48); gr.addColorStop(0, 'rgba(255,240,190,0.8)'); gr.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = gr; g.beginPath(); g.arc(h[0] + f[0] * 24, h[1] + f[1] * 24, 48, 0, 6.29); g.fill(); }
+}
+function drawLife(now) {
+  const cv = $('#artFx'), T0 = UI.artT; if (!cv || !T0 || $('#art').hidden || (T0.scene !== 'port' && T0.scene !== 'yard')) { if (cv && cv._on) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); cv._on = false; } return; }
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(T0.W * dpr) || cv.height !== Math.round(T0.H * dpr)) { cv.width = Math.round(T0.W * dpr); cv.height = Math.round(T0.H * dpr); }
+  const g = cv.getContext('2d'); cv._on = true;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(T0.k * dpr, 0, 0, T0.k * dpr, T0.ox * dpr, T0.oy * dpr);
+  const t = now / 1000 + (UI.lifeShift || 0), night = isNight(), day = (t % LIFE.DAY) / LIFE.DAY; // lifeShift: tests jump the harbour clock
+  // sparkles on the water
+  for (const [x, y, ph, sz] of lifeSparks()) { const a = Math.max(0, Math.sin(t * 1.6 * sz + ph)); if (a < 0.6) continue; g.fillStyle = night ? `rgba(200,220,255,${(a - 0.6) * 1.2})` : `rgba(255,255,255,${(a - 0.6) * 2})`; g.fillRect(x, y, 3 * sz, 1.3); }
+  // funnel smoke on the painted steamer
+  smokeAt(g, 606, 388, t, 0.8);
+  // crane: rope and a sling of cargo going between the pier and the moored boat
+  { const cyc = (t % 16) / 16, tipX = 428, tipY = 158; let hx, hy, load;
+    if (cyc < 0.25) { hx = 400; hy = 285 - Math.sin(cyc / 0.25 * Math.PI / 2) * 100; load = true; }
+    else if (cyc < 0.5) { const u = (cyc - 0.25) / 0.25; hx = 400 + u * 45; hy = 185; load = true; }
+    else if (cyc < 0.75) { const u = (cyc - 0.5) / 0.25; hx = 445; hy = 185 + Math.sin(u * Math.PI / 2) * 150; load = u < 0.95; }
+    else { const u = (cyc - 0.75) / 0.25; hx = 445 - u * 45; hy = 335 - Math.sin(u * Math.PI / 2) * 50 - u * 0; load = false; }
+    const sway = Math.sin(t * 2.2) * 3; g.strokeStyle = night ? '#777' : '#2b2a28'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(tipX, tipY); g.lineTo(hx + sway, hy); g.stroke();
+    g.fillStyle = '#555'; g.fillRect(hx + sway - 3, hy - 2, 6, 5);
+    if (load) isoBox(g, hx + sway, hy + 24, LIFE.A, LIFE.B, 26, 18, 18, shade('#c8a46a', night ? 0.55 : 1), shade('#8a6a3e', night ? 0.55 : 1), shade('#a8844f', night ? 0.55 : 1)); }
+  // trucks: come in from behind the teahouse, stop, turn back and leave the picture
+  for (const tr of LIFE.trucks) {
+    const L = along(tr.path, 1).L, run = L / tr.speed, cyc = run * 2 + tr.wait + 6, u = ((t / cyc + tr.offset) % 1) * cyc;
+    let f, back = false; if (u < run) f = u / run; else if (u < run + tr.wait) f = 1; else if (u < run * 2 + tr.wait) { f = 1 - (u - run - tr.wait) / run; back = true; } else continue;
+    const p = along(tr.path, f), fade = clamp(f * 8, 0, 1);
+    g.globalAlpha = fade; drawTruck(g, p.x, p.y, back ? -p.dx : p.dx, back ? -p.dy : p.dy, tr.color, night, back); g.globalAlpha = 1;
+  }
+  // people: walk their paths back and forth; those with a door step inside for a while; workers carry boxes one way
+  LIFE.walkers.forEach((w, i) => {
+    if (night && i % 2) return;
+    const L = along(w.path, 1).L, run = L / w.speed, pause = w.door ? 5 : 1.5, cyc = (run + pause) * 2, u = (t + i * 7) % cyc;
+    let f; if (u < run) { f = u / run; w._loaded = true; } else if (u < run + pause) { f = 1; w._loaded = false; } else if (u < run * 2 + pause) { f = 1 - (u - run - pause) / run; w._loaded = false; } else { f = 0; if (w.door) return; }
+    if (w.door && f < 0.04) return; // inside the building
+    const p = along(w.path, f); drawPerson(g, p.x, p.y, w, t, i, night);
+  });
+  // other companies' ships: in each morning and afternoon, out again later
+  for (const sh of LIFE.ships) {
+    const travel = 14 / LIFE.DAY; let f = null, out = false;
+    for (const [a, b] of sh.times) { if (day >= a && day < a + travel) f = (day - a) / travel; else if (day >= a + travel && day < b) f = 1; else if (day >= b && day < b + travel) { f = 1 - (day - b) / travel; out = true; } }
+    if (f === null) continue;
+    const e = f * f * (3 - 2 * f), x = sh.from[0] + (sh.to[0] - sh.from[0]) * e, y = sh.from[1] + (sh.to[1] - sh.from[1]) * e;
+    const dx = sh.to[0] - sh.from[0], dy = sh.to[1] - sh.from[1], n = Math.hypot(dx, dy), dir = out ? [-dx / n, -dy / n] : [dx / n, dy / n];
+    drawShipSprite(g, x, y, dir, sh.kind, sh.hull, t, night, f > 0 && f < 1);
+  }
+  // gulls by day
+  if (!night) { g.strokeStyle = '#f5f5f0'; g.lineWidth = 2.2; for (const gl of LIFE.gulls) { const x = ((t * gl.v + gl.ph * 200) % 1700) - 160, y = gl.y + Math.sin(t * 0.8 + gl.ph) * 14, fl = Math.sin(t * 7 + gl.ph) * 5; g.beginPath(); g.moveTo(x - 10, y - fl); g.quadraticCurveTo(x - 5, y - 6, x, y); g.quadraticCurveTo(x + 5, y - 6, x + 10, y - fl); g.stroke(); } }
 }
 
 /* ================= PANELS ================= */
@@ -1651,6 +1832,7 @@ function frame(ts) {
   }
   if (S && UI.view !== 'port3d' && UI.view !== 'art') { followTick(); drawBadges(); drawShips(); if (UI.tab === 'map' && !$('#voycard').hidden) voyCardTick(); }
   P3.frame(dt);
+  if (S && UI.view === 'art') drawLife(ts);
   requestAnimationFrame(frame);
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }

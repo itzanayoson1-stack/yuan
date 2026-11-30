@@ -98,6 +98,8 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
     // the team's illustrations: home port picture with building signs, interiors, night picture
     await page.click('[data-act=bld][data-b=""]').catch(() => {}); await page.click('#tabs [data-t=home]'); await page.waitForTimeout(400);
     const art = await page.evaluate(() => ({ view: UI.view, src: $('#artImg').getAttribute('src'), pins: [...document.querySelectorAll('.artlab')].map(e => e.textContent) }));
+    await page.waitForTimeout(300);
+    check('살아 있는 항구: 그림 위에 배·사람·트럭·크레인이 그려짐', await page.evaluate(() => { const c = $('#artFx'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 0) n++; return n > 200; }));
     check('등대 불빛이 돌고 있음', await page.evaluate(() => !$('#lh').hidden && getComputedStyle(document.querySelector('.lhs i')).animationName === 'lhspin'));
     check('모항 그림: 일러스트와 건물 표지', art.view === 'art' && /port_(day|night)/.test(art.src) && art.pins.some(t => t.startsWith('거래소')) && art.pins.some(t => t.includes('다방')), JSON.stringify(art));
     await page.click('.artlab >> text=거래소');
