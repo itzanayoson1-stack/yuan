@@ -44,6 +44,17 @@ def resign(im, quad, text, ink=(58, 39, 22), inset=4, size=None):
     t = t.transform((w, H), Image.AFFINE, (1, 0, 0, -slope, 1, 0), resample=Image.BICUBIC)
     im.paste(t, (int(tlx), int(tly)), t)
 
+def fill_sea(im, poly):
+    """Fill a polygon over open water by blending, column by column, the sea just above and below it."""
+    a = np.array(im).astype(np.float32); m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon(poly, fill=255); m = np.array(m) > 0
+    for x in np.where(m.any(axis=0))[0]:
+        ys = np.where(m[:, x])[0]; y0, y1 = max(ys.min() - 3, 0), min(ys.max() + 3, a.shape[0] - 1)
+        top, bot = a[max(y0 - 6, 0):y0, x].mean(axis=0), a[y1:y1 + 6, x].mean(axis=0)
+        t = ((np.arange(y0, y1 + 1) - y0) / max(1, y1 - y0))[:, None]
+        a[y0:y1 + 1, x] = top * (1 - t) + bot * t
+    a = a + np.random.default_rng(1).normal(0, 2.0, a.shape) * np.dstack([m] * 3)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
 HUD = [(8, 8, 376, 60), (478, 8, 900, 60), (958, 8, 1368, 60), (16, 84, 332, 174), (8, 708, 248, 762), (1072, 552, 1368, 686), (1140, 692, 1368, 762)]
 SIGN_BACK = [(595, 109), (663, 134), (662, 155), (594, 130)]
 
@@ -53,7 +64,8 @@ resign(day, SIGN_BACK, '닻 다방')
 day.save(os.path.join(OUT, 'port_day.jpg'), quality=84)
 
 # 모항 밤 (04): same layout, older signs → teahouse and exchange
-night = erase(load('04_야간_모항_맑은달밤.jpg'), HUD)
+# the painted lighthouse beam goes: the game sweeps its own beam around 360°
+night = fill_sea(erase(load('04_야간_모항_맑은달밤.jpg'), HUD), [(1234, 258), (1376, 205), (1376, 420), (1300, 404), (1234, 302)])
 resign(night, SIGN_BACK, '닻 다방', ink=(40, 30, 22))
 resign(night, [(1026, 291), (1080, 315), (1079, 332), (1025, 309)], '거래소', ink=(40, 30, 22))
 night.save(os.path.join(OUT, 'port_night.jpg'), quality=84)

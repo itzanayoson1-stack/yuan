@@ -24,7 +24,7 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
 }
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   console.log('\n선박왕 화면 점검\n');
 
   { // first voyage on a phone, following the goal card: exchange → load → sail → settlement → next choice
@@ -41,7 +41,23 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
     await page.click('.goal:visible .gbtn');
     check('목표 버튼 → 모항 거래소 화물 벽보', await page.evaluate(() => UI.tab === 'home' && UI.bld === 'exchange' && !!document.querySelector('.board')));
     await page.click('.board [data-act=load]:not([disabled])');
-    await page.click('.dest.has');
+    check('화물을 실으면 큰 출항 버튼이 창 아래에', await page.evaluate(() => !!document.querySelector('.winfoot .sailbtn')));
+    await page.click('.sailbtn');
+    await page.waitForTimeout(400);
+    const voy = await page.evaluate(() => ({ tab: UI.tab, view: UI.view, follow: UI.follow, card: !$('#voycard').hidden, ship: !!document.querySelector('#mShips .ship') }));
+    check('출항하면 지도로 넘어가 배를 따라가며 항해 카드가 뜸', voy.tab === 'map' && voy.view !== 'art' && voy.follow && voy.card && voy.ship, JSON.stringify(voy));
+    const vb0 = await page.evaluate(() => UI.vb[2]);
+    await page.click('[data-act=zoom][data-z="0.667"]'); await page.waitForTimeout(100);
+    const vb1 = await page.evaluate(() => UI.vb[2]);
+    check('지도 축소 버튼', vb1 > vb0 * 1.2, `${Math.round(vb0)} → ${Math.round(vb1)}`);
+    const box = await page.$eval('#map', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await page.mouse.move(box.x, box.y); await page.mouse.wheel(0, -400); await page.waitForTimeout(150);
+    check('마우스 휠로 확대', await page.evaluate(w => UI.vb[2] < w, vb1));
+    const x0 = await page.evaluate(() => UI.vb[0]);
+    await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(box.x - 120, box.y, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(100);
+    check('끌어서 지도 이동 (따라가기는 풀림)', await page.evaluate(x => UI.vb[0] > x && !UI.follow, x0));
+    check('배경 음악 재생 중', await page.evaluate(() => BGM.timer > 0));
+    await page.click('[data-act=bgm]'); check('음악 끄기', await page.evaluate(() => !BGM.on && !BGM.timer)); await page.click('[data-act=bgm]');
     await page.waitForSelector('#modal:not([hidden]) [data-act=tripnext]', { timeout: 15000 }).catch(() => {});
     const st = await page.evaluate(() => ({ delivered: S.stats.delivered, playing: UI.playing, modal: !$('#modal').hidden, net: S.ships[0].lastTrip && S.ships[0].lastTrip.net }));
     check('첫 항차: 선적 → 출항 → 도착 시 정산표와 일시정지', st.delivered >= 1 && !st.playing && st.modal, JSON.stringify(st));
@@ -82,6 +98,7 @@ async function open(browser, { width = 400, height = 860, dark = false, blockThr
     // the team's illustrations: home port picture with building signs, interiors, night picture
     await page.click('[data-act=bld][data-b=""]').catch(() => {}); await page.click('#tabs [data-t=home]'); await page.waitForTimeout(400);
     const art = await page.evaluate(() => ({ view: UI.view, src: $('#artImg').getAttribute('src'), pins: [...document.querySelectorAll('.artlab')].map(e => e.textContent) }));
+    check('등대 불빛이 돌고 있음', await page.evaluate(() => !$('#lh').hidden && getComputedStyle(document.querySelector('.lhs i')).animationName === 'lhspin'));
     check('모항 그림: 일러스트와 건물 표지', art.view === 'art' && /port_(day|night)/.test(art.src) && art.pins.some(t => t.startsWith('거래소')) && art.pins.some(t => t.includes('다방')), JSON.stringify(art));
     await page.click('.artlab >> text=거래소');
     check('그림 속 거래소 표지 → 거래소 실내 그림', await page.evaluate(() => UI.bld === 'exchange' && /in_exchange/.test($('#artImg').getAttribute('src')) && !!document.querySelector('.artsay')));

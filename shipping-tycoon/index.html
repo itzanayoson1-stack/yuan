@@ -44,6 +44,19 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .art img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
 .artov { position: absolute; inset: 0; pointer-events: none; }
+/* the lighthouse: a beam sweeping 360°, flattened into the picture's isometric ground plane */
+.lh { position: absolute; width: 0; height: 0; pointer-events: none; opacity: 0.4; transition: opacity 0.6s; }
+.lh.night { opacity: 1; }
+.lh[hidden] { display: none; }
+.lhs { position: absolute; left: 0; top: 0; transform: scaleY(0.42); }
+.lhs i { position: absolute; left: 0; top: 0; width: var(--L); height: calc(var(--L) * 0.36); margin-top: calc(var(--L) * -0.18); transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255, 240, 180, 0.95), rgba(255, 228, 150, 0.4) 50%, rgba(255, 220, 130, 0)); clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%);
+  mix-blend-mode: screen; filter: blur(3px); animation: lhspin 9s linear infinite; }
+.lhs i + i { animation-delay: -4.5s; opacity: 0.45; }
+.lh b { position: absolute; width: calc(var(--L) * 0.2); height: calc(var(--L) * 0.2); left: calc(var(--L) * -0.1); top: calc(var(--L) * -0.1); border-radius: 50%; background: radial-gradient(rgba(255, 246, 200, 0.95), rgba(255, 220, 140, 0) 70%); mix-blend-mode: screen; animation: lhpulse 4.5s ease-in-out infinite; }
+@keyframes lhspin { to { transform: rotate(360deg); } }
+@keyframes lhpulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lhs i { animation-duration: 40s; } }
 .artlab { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; border: 1px solid var(--gold); background: rgba(28, 24, 20, 0.86); color: var(--gold); font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 8px; box-shadow: 0 3px 10px rgb(0 0 0 / 0.35); white-space: nowrap; }
 .artlab:hover, .artlab.on { background: var(--gold); color: var(--gold-ink); }
 .artlab .bang { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 4px; border-radius: 9px; background: var(--gold); color: var(--gold-ink); font-size: 11px; font-family: var(--f-num); }
@@ -68,10 +81,23 @@ html, body { height: 100%; overflow: hidden; margin: 0; }
 .winbar b { flex: 1; color: var(--gold); font-size: 14.5px; letter-spacing: 0.02em; }
 .winx { border: 1px solid rgba(242, 193, 78, 0.4); background: none; color: var(--gold); width: 32px; height: 32px; border-radius: 8px; font-size: 18px; line-height: 1; }
 .winx:hover { background: var(--gold); color: var(--gold-ink); }
+.voycard { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 58px; width: min(460px, calc(100% - 16px)); padding: 10px 12px; display: grid; gap: 6px; }
+.voycard[hidden] { display: none; }
+.voycard .vt { display: flex; align-items: baseline; gap: 8px; } .voycard .vt b { color: var(--gold); font-size: 15px; } .voycard .vt span { color: var(--hud-muted); font-size: 12.5px; margin-left: auto; }
+.voycard .vbar { height: 6px; background: rgba(255, 255, 255, 0.15); border-radius: 3px; overflow: hidden; } .voycard .vbar i { display: block; height: 100%; background: var(--gold); }
+.voycard .vs { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--hud-ink); } .voycard .vs em { font-style: normal; color: var(--hud-muted); }
+.voycard .vb { display: flex; gap: 6px; } .voycard .vb button { border: 1px solid var(--hud-line); background: rgba(255, 255, 255, 0.06); color: var(--hud-ink); border-radius: 7px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; } .voycard .vb button.on { background: var(--gold); color: var(--gold-ink); }
+.winfoot { position: sticky; bottom: -16px; z-index: 2; margin: 0 -14px -16px; padding: 12px 14px 14px; background: rgba(30, 26, 22, 0.97); border-top: 1px solid rgba(242, 193, 78, 0.4); }
+.sailbtn { width: 100%; border: 0; border-radius: 10px; padding: 12px 14px; background: linear-gradient(180deg, #f6cd62, #e0a93a); color: var(--gold-ink); display: grid; gap: 3px; text-align: left; box-shadow: 0 0 0 0 rgba(242, 193, 78, 0.7); animation: sailpulse 1.8s ease-out infinite; }
+.sailbtn span { font-size: 17px; font-weight: 800; letter-spacing: 0.01em; }
+.sailbtn small { font-size: 12.5px; color: #4a3608; } .sailbtn small b.pos { color: #1d5e2f; } .sailbtn small b.neg { color: #8d1d14; }
+@keyframes sailpulse { 0% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0.6); } 70% { box-shadow: 0 0 0 12px rgba(242, 193, 78, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0); } }
+@media (prefers-reduced-motion: reduce) { .sailbtn { animation: none; } }
 /* phones: the window rises from the bottom over the scene, leaving the top bar visible */
 @media (max-width: 699px) {
   .win { left: 8px; right: 8px; width: auto; top: auto; bottom: max(8px, env(safe-area-inset-bottom, 0px)); max-height: calc(100% - 118px - env(safe-area-inset-top, 0px)); border-radius: 16px 16px 12px 12px; }
   .goal { max-width: none; padding: 7px 10px; } .goal p { font-size: 12.5px; }
+  .under { flex-wrap: wrap; } .under .goal { flex: 1 1 100%; } .under .mapctl { margin-left: auto; }
 }
 .hudwrap { position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); display: grid; gap: 8px; pointer-events: none; }
 .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -257,6 +283,7 @@ select, input[type=text] { font: inherit; padding: 7px 10px; border: 1px solid v
 label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: grid; gap: 6px; width: min(92vw, 420px); pointer-events: none; }
+body.voy #toast { bottom: auto; top: calc(124px + env(safe-area-inset-top, 0px)); }
 #toast div { background: var(--ink); color: var(--panel); padding: 9px 14px; border-radius: 10px; font-size: 13px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18); animation: tin 0.2s ease-out; }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
 #modal { position: fixed; inset: 0; z-index: 40; background: rgb(5 12 20 / 0.3); display: grid; place-items: center;
@@ -271,20 +298,24 @@ label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .starts button b { font-size: 15px; } .starts button small { color: var(--muted); font-size: 12px; }
 
 /* map */
-#map .land { fill: var(--land); stroke: var(--land-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#map { cursor: grab; touch-action: none; } #map.drag { cursor: grabbing; }
+#map .terrain.night image { filter: brightness(0.55) saturate(0.8) hue-rotate(8deg); }
 #map .river { stroke: var(--river); stroke-width: 2.2; fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-#map .lane { stroke: var(--lane); stroke-width: 1; fill: none; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; opacity: 0.8; }
+#map .lane { stroke: rgba(235, 245, 255, 0.75); stroke-width: 1; fill: none; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; opacity: 0.8; }
 #map .lane.n { stroke-dasharray: 6 5; }
 #map .lane.off { opacity: 0.25; }
-#map .port { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; cursor: pointer; }
-#map .port.big { fill: var(--ink); }
-#map .port.sel { stroke: var(--accent); stroke-width: 3; }
+#map .port { fill: #fffaf0; stroke: #1b1a17; stroke-width: 1.4; vector-effect: non-scaling-stroke; cursor: pointer; }
+#map .port.big { fill: #f2c14e; }
+#map .port.sel { stroke: #f2c14e; stroke-width: 3; }
 #map .lock { opacity: 0.3; }
-#map text { font-family: var(--f-body); fill: var(--ink); paint-order: stroke; stroke: var(--sea); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; font-weight: 600; }
-#map text.sea { fill: var(--muted); font-weight: 500; letter-spacing: 0.2em; stroke: none; }
+#map text { font-family: var(--f-body); fill: #fffaf0; paint-order: stroke; stroke: rgba(12, 22, 30, 0.85); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; font-weight: 700; }
+#map text.sea { fill: rgba(220, 240, 255, 0.7); font-weight: 500; letter-spacing: 0.3em; stroke: none; font-style: italic; }
 #map .badge { fill: var(--mine); }
 #map text.bt { fill: #fff; stroke: none; font-family: var(--f-num); font-weight: 600; }
-#map .ship { fill: var(--mine); stroke: var(--panel); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+#map .ship { fill: var(--mine); stroke: #fff; stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
+#map .wake { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#map .ring { fill: none; stroke: #f2c14e; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#map .done { stroke: #f2c14e; stroke-width: 3; fill: none; vector-effect: non-scaling-stroke; opacity: 0.9; }
 #map .ship.sel { stroke: var(--accent); stroke-width: 2.5; }
 #map .route { stroke: var(--accent); stroke-width: 2.5; fill: none; vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; }
 #map .hit { fill: transparent; cursor: pointer; }
@@ -294,7 +325,7 @@ label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 <div class="app">
   <section class="stage" id="stage">
     <svg id="map" role="img" aria-label="항구와 항로 지도"></svg>
-    <div id="art" class="art" hidden><div class="artbg" id="artBg"></div><img id="artImg" alt="" draggable="false"><div class="artov" id="artOv"></div></div>
+    <div id="art" class="art" hidden><div class="artbg" id="artBg"></div><img id="artImg" alt="" draggable="false"><div class="lh" id="lh" hidden aria-hidden="true"><div class="lhs"><i></i><i></i></div><b></b></div><div class="artov" id="artOv"></div></div>
     <div id="p3" class="p3" hidden></div>
     <div class="legend" id="legend"><span>강 항로</span><span class="c">바닷길</span><span class="s">내 배</span></div>
     <div class="hudwrap">
@@ -307,7 +338,7 @@ label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
       </header>
       <div class="under">
         <div class="goal glass" id="goal" hidden></div>
-        <div class="mapctl glass" id="mapctl" hidden><button data-act="mapview" data-v="kr" id="vKr">국내</button><button data-act="mapview" data-v="nea" id="vNea">동북아</button><button data-act="mapwin" id="vList">의뢰 목록</button></div>
+        <div class="mapctl glass" id="mapctl" hidden><button data-act="zoom" data-z="1.5" aria-label="확대">＋</button><button data-act="zoom" data-z="0.667" aria-label="축소">－</button><button data-act="mapview" data-v="kr" id="vKr">국내</button><button data-act="mapview" data-v="nea" id="vNea">동북아</button><button data-act="mapwin" id="vList">의뢰 목록</button></div>
         <div class="mapctl glass" id="portctl" hidden><button data-act="homeinfo" id="vInfo">항구 정보</button><span id="view3d"><button data-act="portview" data-v="art" id="vArt">그림</button><button data-act="portview" data-v="3d" id="v3d">3D</button></span></div>
       </div>
     </div>
@@ -316,8 +347,10 @@ label.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
       <button id="bPlay" data-act="play" aria-label="시간 흐르게/멈추기">▶</button>
       <button id="bSpeed" data-act="speed" aria-label="속도">1×</button>
       <button data-act="step" aria-label="하루 진행">+1일</button>
-      <button id="bSnd" data-act="snd" aria-label="소리 켜기/끄기">♪</button>
+      <button id="bSnd" data-act="snd" aria-label="효과음 켜기/끄기" title="효과음">♪</button>
+      <button id="bBgm" data-act="bgm" aria-label="음악 켜기/끄기" title="음악">♫</button>
     </div>
+    <div class="voycard glass" id="voycard" hidden></div>
     <main class="sheet win" id="panel" hidden></main>
   </section>
 </div>
@@ -341,6 +374,40 @@ function toast(t) {
 }
 /* ================= MAP ================= */
 const VIEWS = { kr: [490, 236, 362, 518], nea: [30, 80, 1300, 900] };
+const WORLD = [-40, 30, 1440, 1000]; // what the terrain covers
+// keep the view inside the terrain and between a close harbour look and the whole region
+function fitVB(vb) {
+  const r = $('#map').getBoundingClientRect(), asp = r.width && r.height ? r.width / r.height : 1;
+  let [x, y, w, h] = vb; const cx = x + w / 2, cy = y + h / 2;
+  // match the screen's shape so zoom maths and panning stay exact
+  if (w / h > asp) h = w / asp; else w = h * asp;
+  const s = clamp(Math.max(w / WORLD[2], h / WORLD[3]), 0, 1); if (s >= 1) { w /= s; h /= s; }
+  const minW = 90 * Math.max(1, asp); if (w < minW) { h *= minW / w; w = minW; }
+  x = clamp(cx - w / 2, WORLD[0], WORLD[0] + WORLD[2] - w); y = clamp(cy - h / 2, WORLD[1], WORLD[1] + WORLD[3] - h);
+  return (UI.vb = [x, y, w, h]);
+}
+let mapRaf = 0;
+function setVB(vb, redraw = true) { UI.vb = vb; if (!redraw) { $('#map').setAttribute('viewBox', fitVB(vb).join(' ')); return; } if (!mapRaf) mapRaf = requestAnimationFrame(() => { mapRaf = 0; drawMap(); }); }
+function zoomAt(f, sx, sy) { // f > 1 zooms in, around screen point (sx, sy) inside the map
+  const r = $('#map').getBoundingClientRect(), [x, y, w, h] = UI.vb;
+  const px = x + (sx - r.left) / r.width * w, py = y + (sy - r.top) / r.height * h, nw = w / f, nh = h / f;
+  UI.follow = null; setVB([px - (px - x) / f, py - (py - y) / f, nw, nh]);
+}
+// fit a voyage's whole route on screen, then follow the ship
+function fitRoute(sh) {
+  const pts = sh.voy.path.map(id => NODES[id]), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const pad = 40, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  const r = $('#map').getBoundingClientRect(), wide = r.width > 700;
+  // leave room for the HUD on top and the voyage card at the bottom
+  setVB([x0 - (x1 - x0) * (wide ? 0.05 : 0.05), y0 - (y1 - y0) * 0.35, (x1 - x0) * 1.1, (y1 - y0) * 1.7]);
+}
+function followTick() {
+  const sh = UI.follow && S.ships.find(s => s.id === UI.follow);
+  if (!sh || !sh.voy || UI.view === 'art' || UI.view === 'port3d') return;
+  const [px, py] = posOnPath(sh.voy.path, voyProg(sh, UI.t)), [x, y, w, h] = UI.vb;
+  const nx = x + (px - (x + w / 2)) * 0.08, ny = y + (py - (y + h * 0.55)) * 0.08;
+  setVB([nx, ny, w, h], false);
+}
 function landPath(poly) { return 'M' + poly.map(([la, lo]) => proj(la, lo).map(v => v.toFixed(1)).join(',')).join('L') + 'Z'; }
 function drawMap() {
   const inArt = UI.view === 'art', in3d = UI.view === 'port3d' && P3.ok && p3Ready;
@@ -351,19 +418,20 @@ function drawMap() {
   if (in3d) { P3.show(); return; }
   P3.hide();
   if (UI.view === 'port3d') UI.view = UI.mapView;
-  const svg = $('#map'), vb = VIEWS[UI.view];
+  const svg = $('#map');
+  if (!UI.vb || UI.vbFor !== UI.view) { UI.vb = VIEWS[UI.view].slice(); UI.vbFor = UI.view; }
+  const vb = fitVB(UI.vb);
   svg.setAttribute('viewBox', vb.join(' '));
   const r = svg.getBoundingClientRect();
   UI.upp = r.width ? Math.max(vb[2] / r.width, vb[3] / r.height) : 1;
   const u = UI.upp, fs = 11.5 * u;
-  let h = `<rect x="-200" y="-200" width="1800" height="1500" fill="var(--sea)"/>`;
-  for (const poly of LAND) h += `<path class="land" d="${landPath(poly)}"/>`;
-  for (const [la, lo, rx, ry] of ISLES) { const [x, y] = proj(la, lo); h += `<ellipse class="land" cx="${x}" cy="${y}" rx="${rx * 80.9}" ry="${ry * 100}"/>`; }
+  // self-made satellite-style terrain (tools/make_map.py); the sharper Korea sheet lies on top
+  let h = `<rect x="-400" y="-300" width="2300" height="1700" fill="#183e66"/><g class="terrain${isNight() ? ' night' : ''}"><image href="assets/map_world.jpg" x="-40" y="30" width="1440" height="1000" preserveAspectRatio="none"/><image href="assets/map_korea.jpg" x="430" y="170" width="480" height="640" preserveAspectRatio="none"/></g>`;
   const seaLab = UI.view === 'kr' ? [['서 해', 36.3, 125.7], ['남 해', 34.05, 127.9], ['동 해', 37.0, 129.85]] : [['황 해', 35.2, 123.4], ['동 해', 38.5, 131.5], ['동중국해', 31.0, 124.6]];
   for (const [t, la, lo] of seaLab) { const [x, y] = proj(la, lo); h += `<text class="sea" x="${x}" y="${y}" font-size="${11 * u}" text-anchor="middle">${t}</text>`; }
   for (const [a, b, t] of EDGES) {
     const A = NODES[a], B = NODES[b];
-    if (t === 'r') h += `<line class="river" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+    if (t === 'r') continue; // rivers are painted into the terrain
     else {
       const off = (PORTS[a] && !portOpen(a)) || (PORTS[b] && !portOpen(b)) || (t === 'n' && S.era < 3);
       h += `<line class="lane ${t}${off ? ' off' : ''}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
@@ -398,7 +466,7 @@ function drawBadges() {
   }
   g.innerHTML = h;
   const sel = S.ships.find(s => s.id === UI.ship), rt = $('#mRoute');
-  if (rt) rt.innerHTML = sel && sel.voy ? `<polyline class="route" points="${sel.voy.path.map(id => NODES[id].x + ',' + NODES[id].y).join(' ')}"/>` : '';
+  if (rt) rt.innerHTML = sel && sel.voy ? `<polyline class="route" points="${sel.voy.path.map(id => NODES[id].x + ',' + NODES[id].y).join(' ')}"/><polyline class="done" id="mDone"/>` : '';
 }
 function posOnPath(path, f) {
   const pts = path.map(id => NODES[id]); let L = 0; const seg = [];
@@ -423,10 +491,15 @@ function drawShips() {
     } else if (sh.mode === 'fishing') {
       const N = NODES[sh.loc]; x = N.x + 9 * u + Math.sin(UI.t * 6) * 1.5 * u; y = N.y + 8 * u; a = 0.3;
     } else continue;
-    const s = 1.25 * u, sel = sh.id === UI.ship;
-    h += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(0)})" data-act="ship" data-id="${sh.id}"><circle class="hit" r="${10 * u}"/><path class="ship${sel ? ' sel' : ''}" d="M${-6 * s},${-3 * s}L${3 * s},${-3 * s}L${7 * s},0L${3 * s},${3 * s}L${-6 * s},${3 * s}Z"/></g>`;
+    const sel = sh.id === UI.ship, s = (sel ? 1.9 : 1.35) * u, wob = Math.sin(UI.t * 9 + sh.id) * 0.6;
+    const wake = sh.voy ? `<path class="wake" stroke-width="${sel ? 2.2 : 1.4}" d="M${-7 * s},${-2.4 * s}Q${-14 * s},${-3 * s + wob} ${-24 * s},${-6 * s}M${-7 * s},${2.4 * s}Q${-14 * s},${3 * s - wob} ${-24 * s},${6 * s}"/>` : '';
+    const ring = sel && sh.voy ? `<circle class="ring" r="${(12 + (UI.t * 8 % 8)) * u}" opacity="${1 - (UI.t * 8 % 8) / 8}"/>` : '';
+    h += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(0)})" data-act="ship" data-id="${sh.id}">${ring}${wake}<circle class="hit" r="${10 * u}"/><path class="ship${sel ? ' sel' : ''}" d="M${-6 * s},${-3 * s}L${3 * s},${-3 * s}L${7 * s},0L${3 * s},${3 * s}L${-6 * s},${3 * s}Z"/></g>`;
   }
   g.innerHTML = h;
+  // the travelled part of the selected ship's route
+  const sel = S.ships.find(s => s.id === UI.ship), dn = $('#mDone');
+  if (dn && sel && sel.voy) { const f = voyProg(sel, UI.t), pts = []; const path = sel.voy.path; for (let i = 0; i <= 24; i++) { const [px, py] = posOnPath(path, f * i / 24); pts.push(px.toFixed(1) + ',' + py.toFixed(1)); } dn.setAttribute('points', pts.join(' ')); }
 }
 
 /* ================= SOUND (tiny WebAudio synth) ================= */
@@ -454,6 +527,75 @@ const SND = {
       else if (kind === 'fanfare') [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.12, 0.35, 'square', 0.045));
     } catch (e) { /* audio unavailable */ }
   },
+};
+
+/* ================= MUSIC · a small harbour band played live by WebAudio =================
+   Day: C major, 76 bpm, pad + bass + a harmonica-like lead. Night: A minor, 62 bpm, softer and sparser.
+   The tune is composed bar by bar from a seeded phrase generator, so it never needs a sound file. Waves underneath. */
+const BGM = {
+  on: (() => { try { return localStorage.getItem('shipking-bgm') !== '0'; } catch (e) { return true; } })(),
+  vol: 0.12, ctx: null, out: null, timer: 0, bar: 0, next: 0, seed: 7, last: 72, wave: null,
+  midi: m => 440 * Math.pow(2, (m - 69) / 12),
+  rnd() { this.seed = (this.seed * 1103515245 + 12345) % 2147483648; return this.seed / 2147483648; },
+  ensure() {
+    if (this.ctx) return true;
+    try { SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    const c = this.ctx = SND.ctx;
+    this.out = c.createGain(); this.out.gain.value = 0;
+    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
+    // a little room: feedback delay on the lead
+    this.dly = c.createDelay(1); this.dly.delayTime.value = 0.33; const fb = c.createGain(); fb.gain.value = 0.28; const wet = c.createGain(); wet.gain.value = 0.35;
+    this.dly.connect(fb).connect(this.dly); this.dly.connect(wet).connect(this.out);
+    // waves: filtered noise breathing slowly
+    const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const n = c.createBufferSource(); n.buffer = buf; n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 600;
+    const wg = c.createGain(); wg.gain.value = 0.05; const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.09; lg.gain.value = 0.04; lfo.connect(lg).connect(wg.gain);
+    n.connect(bp).connect(wg).connect(this.out); n.start(); lfo.start();
+    return true;
+  },
+  note(type, f, t, dur, vol, opt = {}) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (opt.detune) o.detune.value = opt.detune;
+    if (opt.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.2; lg.gain.value = f * 0.006; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur + 0.6); }
+    let node = o; if (opt.lp) { const f2 = c.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = opt.lp; o.connect(f2); node = f2; }
+    const a = opt.a || 0.02, r = opt.r || 0.25;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.setValueAtTime(vol, t + Math.max(a, dur - r)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + r);
+    node.connect(g).connect(this.out); if (opt.send) g.connect(this.dly);
+    o.start(t); o.stop(t + dur + r + 0.05);
+  },
+  // one bar: chord pad, bass, and a melody that moves by small steps on a pentatonic scale
+  playBar(t) {
+    const night = isNight();
+    const prog = night ? [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] : [[48, 52, 55], [57, 60, 64], [53, 57, 60], [55, 59, 62], [48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]];
+    const scale = night ? [69, 72, 74, 76, 79, 81, 84] : [72, 74, 76, 79, 81, 84, 86];
+    const beat = 60 / (night ? 62 : 76), ch = prog[this.bar % prog.length];
+    for (const m of ch) { this.note('triangle', this.midi(m), t, beat * 4, night ? 0.028 : 0.034, { a: 0.5, r: 0.8, lp: 1200, detune: 5 }); this.note('triangle', this.midi(m), t, beat * 4, 0.02, { a: 0.6, r: 0.8, lp: 900, detune: -7 }); }
+    this.note('sine', this.midi(ch[0] - 12), t, beat * 1.6, 0.09, { r: 0.3 }); this.note('sine', this.midi(ch[0] - 12 + (this.bar % 2 ? 7 : 0)), t + beat * 2, beat * 1.6, 0.07, { r: 0.3 });
+    // melody: rests at the end of every fourth bar; night plays half as many notes
+    const rhythms = night ? [[2, 2], [3, 1], [4]] : [[1, 1, 2], [2, 1, 1], [1, 1, 1, 1], [3, 1], [2, 2], [1.5, 0.5, 2]];
+    const pat = this.bar % 4 === 3 ? [2, 2] : rhythms[Math.floor(this.rnd() * rhythms.length)];
+    let at = 0;
+    pat.forEach((len, i) => {
+      if (this.bar % 4 === 3 && i === 1) return;
+      let idx = scale.indexOf(this.last); if (idx < 0) idx = 2;
+      idx = clamp(idx + Math.round((this.rnd() - 0.5) * 3.2), 0, scale.length - 1);
+      if (i === pat.length - 1) { const tones = scale.filter(m => ch.some(c => (m - c) % 12 === 0)); if (tones.length) idx = scale.indexOf(tones.reduce((a, b) => Math.abs(b - scale[idx]) < Math.abs(a - scale[idx]) ? b : a)); }
+      this.last = scale[idx];
+      this.note(night ? 'sine' : 'triangle', this.midi(this.last), t + at * beat, len * beat * 0.92, night ? 0.05 : 0.06, { vib: true, send: true, a: 0.04, r: 0.2 });
+      at += len;
+    });
+    this.bar++;
+    return beat * 4;
+  },
+  start() {
+    if (!this.on || this.timer || !this.ensure()) return;
+    const c = this.ctx; if (c.state === 'suspended') c.resume();
+    this.out.gain.cancelScheduledValues(c.currentTime); this.out.gain.setTargetAtTime(this.vol, c.currentTime, 1.2);
+    this.next = c.currentTime + 0.2;
+    this.timer = setInterval(() => { while (this.next < c.currentTime + 0.8) this.next += this.playBar(this.next); }, 120);
+  },
+  stop() { if (!this.ctx) return; clearInterval(this.timer); this.timer = 0; this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4); },
+  toggle() { this.on = !this.on; try { localStorage.setItem('shipking-bgm', this.on ? '1' : '0'); } catch (e) {} if (this.on) this.start(); else this.stop(); },
 };
 
 /* ================= 3D PORT · voxel diorama =================
@@ -659,7 +801,7 @@ const P3 = (() => {
   /* ---------- scene ---------- */
   let renderer, scene, camera, hemi, sun, box, canvas, overlay, chip, more;
   let world = null, shipLayer = null, sig = '', shipSig = '', visible = false, yaw = Math.PI / 4, zoom = 1, clock = 0;
-  let night = false, picks = [], npcs = [], boats = [], clouds = [], moving = [], slots = [], labels = [], bubbles = [], marker = null, hover = null, layout = null;
+  let beams = [], night = false, picks = [], npcs = [], boats = [], clouds = [], moving = [], slots = [], labels = [], bubbles = [], marker = null, hover = null, layout = null;
   let onPick = () => {};
 
   function isDark() { const a = document.documentElement.getAttribute('data-theme'); if (a) return a === 'dark'; return matchMedia('(prefers-color-scheme: dark)').matches; }
@@ -716,7 +858,7 @@ const P3 = (() => {
 
   function buildWorld(pid) {
     if (world) { scene.remove(world); world.traverse(o => { if (o.geometry && !Object.values(SHIPGEO).includes(o.geometry)) o.geometry.dispose(); }); }
-    world = new THREE.Group(); picks = picks.filter(p => p.userData.kind === 'ship'); npcs = []; boats = []; labels = [];
+    world = new THREE.Group(); picks = picks.filter(p => p.userData.kind === 'ship'); npcs = []; boats = []; labels = []; beams = [];
     const P = PORTS[pid], R = rng(pid), river = pureRiver(pid), era = S ? S.era : 1;
     const land = new VB(), glow = new VB(), wat = new VB();
     const isWater = j => river ? j >= 2 && j < 8 : j >= 2;
@@ -760,7 +902,7 @@ const P3 = (() => {
     // trees in free corners
     for (let k = 0; k < 9; k++) { const x = -11 + R() * 22, z = -6.8 + R() * 1.2; if (Math.abs(x + 7.5) > 3.2 && Math.abs(x + 1.5) > 2.4 && Math.abs(x - 4.5) > 2.4) tree(land, x, z, 0.8 + R() * 0.4, R()); }
     if (river) { for (let i = -11; i < 11; i += 0.8 + R()) { if (R() < 0.45) tree(land, i, 9.5 + R() * 1.6, 0.8 + R() * 0.4, R()); else for (let r = 0; r < 4; r++) land.box(i + r * 0.12, i + r * 0.12 + 0.06, 0.06, 0.5 + R() * 0.4, 8.2 + R() * 0.5, 8.28 + R() * 0.5, PAL.reed); } hut(land, -7, 10); hut(land, 5, 10.2); }
-    if (P.tour) lighthouse(land, glow, 10.2, -2.6);
+    if (P.tour) { lighthouse(land, glow, 10.2, -2.6); addBeam(10.2, 3.95, -2.6); }
     if (!river && era >= 2 && (P.traffic || 0) >= 2) gantry(land, xs[xs.length - 1]);
     if (era >= 3 && (P.traffic || 0) >= 2) { const cs = [PAL.crateC, PAL.crateB, PAL.crateE, PAL.crateD]; for (let i = 0; i < 4; i++) for (let t = 0; t < 2; t++) land.box(-11 + i * 1.3, -9.9 + i * 1.3, t * 0.55, t * 0.55 + 0.53, -3.4, -1.6, cs[(i + t) % 4]); }
     world.add(mesh(land)); if (!glow.empty) world.add(mesh(glow, matGlow, false));
@@ -873,6 +1015,7 @@ const P3 = (() => {
     if (!visible || !renderer || !world) return;
     clock += dt;
     for (const c of clouds) { c.position.x += c.userData.v * dt * 0.6; if (c.position.x > 18) c.position.x = -18; }
+    for (const b of beams) b.rotation.y += dt * 0.7;
     for (const b of boats) { b.position.x += b.userData.v * dt; if (b.position.x > 15) b.position.x = -15; b.position.y = -0.32 + Math.sin(clock * 1.7 + b.userData.v) * 0.04; }
     const w = world.getObjectByName('water'); if (w) w.position.y = Math.sin(clock * 0.9) * 0.02;
     for (const n of npcs) {
@@ -916,7 +1059,20 @@ const P3 = (() => {
   function show() { visible = true; box.hidden = false; resize(); sync(); }
   function hide() { visible = false; box.hidden = true; }
   // 낮밤: a moonlit port; lamps and windows (glow material) stay lit
-  function setNight(v) { if (v === night || !renderer) return; night = v; setLights(); }
+  function setNight(v) { if (v === night || !renderer) return; night = v; setLights(); for (const b of beams) b.userData.mat.opacity = night ? 0.5 : 0.12; }
+  // two light cones turning around the lantern
+  function addBeam(x, y, z) {
+    // the light fades out along the cone, so there is no hard end
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { opacity: { value: night ? 0.5 : 0.12 } },
+      vertexShader: 'varying float vx; void main() { vx = position.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float opacity; varying float vx; void main() { float f = clamp(1.0 - vx / 12.0, 0.0, 1.0); gl_FragColor = vec4(1.0, 0.93, 0.7, opacity * f * f); }' });
+    Object.defineProperty(mat, 'opacity', { get: () => mat.uniforms.opacity.value, set: v => { mat.uniforms.opacity.value = v; } });
+    const geo = new THREE.ConeGeometry(1.3, 12, 24, 1, true); geo.translate(0, -6, 0); geo.rotateZ(Math.PI / 2);
+    const pv = new THREE.Group(); pv.position.set(x, y, z); pv.userData.mat = mat;
+    const a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, mat); b.rotation.y = Math.PI; a.rotation.z = b.rotation.z = -0.08;
+    pv.add(a, b); world.add(pv); beams.push(pv);
+  }
   return { ok: true, init, show, hide, sync, frame, night: setNight };
 })();
 
@@ -924,7 +1080,7 @@ const P3 = (() => {
    Each scene is one image plus things pinned to spots in it (building signs to press, a speech box).
    focus = the part that must stay in view on any screen; the rest may be cut off or letterboxed over a blurred copy. */
 const ART = {
-  port: { avoid: true, src: () => isNight() ? 'assets/port_night.jpg' : 'assets/port_day.jpg', w: 1376, h: 768, focus: [540, 60, 1300, 540],
+  port: { avoid: true, beam: [1216, 284], src: () => isNight() ? 'assets/port_night.jpg' : 'assets/port_day.jpg', w: 1376, h: 768, focus: [540, 60, 1300, 540],
     pins: () => {
       const pid = UI.port || S.home, n = S.contracts.filter(c => c.from === pid).length, tn = S.tender, mine = S.ships.filter(s => s.loc === pid).length;
       return [
@@ -940,7 +1096,7 @@ const ART = {
   teahouse: { src: () => 'assets/in_teahouse.jpg', w: 1236, h: 768, focus: [150, 60, 1236, 700],
     pins: () => [{ x: 470, y: 200, t: '선장 구인', go: 'capt' }],
     say: { x: 14, y: 548, face: 7, who: '다방 주인 김씨', line: () => teaLine() } },
-  yard: { src: () => isNight() ? 'assets/port_night.jpg' : 'assets/port_day.jpg', w: 1376, h: 768, focus: [760, 110, 1110, 380],
+  yard: { beam: [1216, 284], src: () => isNight() ? 'assets/port_night.jpg' : 'assets/port_day.jpg', w: 1376, h: 768, focus: [760, 110, 1110, 380],
     pins: () => [], say: { x: 1080, y: 120, face: 8, who: '정비소 반장 최씨', line: () => yardLine() } },
 };
 function exchangeLine() {
@@ -986,6 +1142,8 @@ function drawArt() {
   img.style.cssText = ''; img.style.width = sc.w + 'px'; img.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
   // signs stay on screen even when their building is cut off at the edge
   const at = (x, y) => `left:${clamp(ox + x * k, 70, right - 70)}px;top:${clamp(oy + y * k, top + 30, bot2 - 8)}px`;
+  const lh = $('#lh'); lh.hidden = !sc.beam;
+  if (sc.beam) { lh.style.left = ox + sc.beam[0] * k + 'px'; lh.style.top = oy + sc.beam[1] * k + 'px'; lh.style.setProperty('--L', Math.round(520 * k) + 'px'); lh.classList.toggle('night', isNight()); }
   // signs that would sit under the open window are left out
   const roomy = !PR || wide || PR.top - B.top > top + 140;
   let h = (roomy && sc.pins ? sc.pins() : []).map(pn => {
@@ -1010,7 +1168,7 @@ function renderTop() {
   $('#bPlay').textContent = UI.playing ? '❚❚' : '▶';
   $('#bPlay').classList.toggle('on', UI.playing);
   $('#bSpeed').textContent = UI.speed + '×';
-  $('#bSnd').classList.toggle('on', SND.on);
+  $('#bSnd').classList.toggle('on', SND.on); $('#bBgm').classList.toggle('on', BGM.on);
   const inMap = UI.view !== 'port3d' && UI.view !== 'art';
   $('#mapctl').hidden = !inMap;
   $('#portctl').hidden = inMap || UI.tab !== 'home' || !!UI.bld;
@@ -1245,7 +1403,7 @@ function exchangePanel() {
   h += jobsCard(sh);
   if (sh.cons.length) h += loadedCard(sh) + fuelCard(sh) + departCard(sh, true);
   else h += departCard(sh, true);
-  return h;
+  return h + sailBar(sh);
 }
 function tenderPanel() {
   const tn = S.tender, next = TENDER_EVERY - (S.day % TENDER_EVERY);
@@ -1266,6 +1424,15 @@ function tenderPanel() {
   <div class="kv" style="margin-bottom:8px"><div><small>내 선대가 ${TENDER_DAYS}일에 나를 수 있는 양</small><b>${nf(cap)}t (${Math.round(ratio * 100)}%)</b></div><div><small>화주 신뢰</small><b>${Math.round(S.trust)}</b></div></div>
   ${ratio < 1 ? '<div class="hint" style="margin-bottom:8px">지금 선대로는 물량을 다 나르기 어렵습니다. 배 한 척으로는 거의 이길 수 없고, 같은 종류의 배가 두 척이면 승산이 생깁니다.</div>' : ''}
   <div class="dests">${rows}</div></div>` + `<div class="card">${about}</div>`;
+}
+// once cargo is aboard, one big button at the bottom of the window takes the ship out
+function sailBar(sh) {
+  if (!sh.cons.length || !canOperate(sh)) return '';
+  const by = {}; for (const c of sh.cons) by[c.to] = (by[c.to] || 0) + c.pay;
+  const to = Object.keys(by).sort((a, b) => by[b] - by[a])[0], pl = plan(sh, to); if (!pl) return '';
+  const short = T(sh).burn && sh.fuel + 1e-6 < pl.fuel, cost = short ? (pl.fuel - sh.fuel) * fuelPrice(sh.loc) : 0;
+  const net = by[to] - pl.cost;
+  return `<div class="winfoot"><button class="sailbtn" data-act="${short ? 'fuelsail' : 'sail'}" data-id="${sh.id}" data-to="${to}"><span>⚓ ${short ? '연료 채우고 ' : ''}출항 → ${PORTS[to].name}</span><small>${pl.days}일 · 운임 ${won(by[to])} · 예상 순이익 <b class="${net >= 0 ? 'pos' : 'neg'}">${sgn(net)}</b>${short ? ` · 연료 ${won(cost)}` : ''}${pl.worst >= 2 ? ` · ${WXN[pl.worst]} 구간` : ''}</small></button></div>`;
 }
 function spPanel(pid) {
   let h = `<p class="muted" style="margin:0">중고선(S&amp;P)은 바로 쓸 수 있지만 연식만큼 고정비가 비쌉니다. 매입가는 운임지수를 따라 오르내리고, 팔 때는 시세의 90%를 받습니다. <b>순위와 목표는 시세가 아닌 장부가로 계산</b>하므로, 사고팔기만으로는 순자산이 늘지 않습니다.</p>`;
@@ -1412,7 +1579,20 @@ function wantedView() {
   return 'art';
 }
 function syncView() { const v = wantedView(); if (v !== UI.view) { UI.view = v; drawMap(); } }
-function render() { syncView(); renderTop(); renderPanel(); if (UI.view === 'art') drawArt(); else if (UI.view !== 'port3d') { drawBadges(); drawShips(); } P3.sync(); }
+// keep the card's progress bar moving between days without rebuilding it
+function voyCardTick() { const sh = S.ships.find(s => s.id === (UI.follow || UI.ship)); const i = document.querySelector('#voycard .vbar i'); if (sh && sh.voy && i) i.style.width = Math.round(voyProg(sh, UI.t) * 100) + '%'; }
+function voyCard() {
+  const el = $('#voycard'), sh = UI.tab === 'map' && S.ships.find(s => s.id === (UI.follow || UI.ship));
+  const show = !!sh && !!sh.voy && winOpenFree(); document.body.classList.toggle('voy', show);
+  if (!show) { el.hidden = true; return; }
+  const v = sh.voy, area = areaAt(v.segs, v.done), left = Math.max(0, Math.ceil((v.dist - v.done) / Math.max(1, v.next))), pay = sh.cons.filter(c => c.to === v.to).reduce((a, c) => a + c.pay, 0);
+  el.hidden = false;
+  el.innerHTML = `<div class="vt"><b>${esc(sh.name)} → ${PORTS[v.to].name}</b><span>${S.day - v.dep + 1}일째 · 약 ${left}일 남음</span></div><div class="vbar"><i style="width:${Math.round(voyProg(sh, UI.t) * 100)}%"></i></div>
+  <div class="vs"><span><em>해역</em> ${AREAS[area]} ${WXN[wxNow(area)]}</span><span><em>남은 거리</em> ${nf(Math.max(0, v.dist - v.done))}km</span>${T(sh).tank ? `<span><em>연료</em> ${sh.fuel.toFixed(2)}t</span>` : ''}<span><em>도착하면 운임</em> ${won(pay)}</span>${sh.capt ? `<span><em>선장</em> ${esc(sh.capt.name)}</span>` : ''}</div>
+  <div class="vb"><button data-act="follow" data-id="${sh.id}" class="${UI.follow === sh.id ? 'on' : ''}">배 따라가기</button>${SPEEDS.map(sp => `<button data-act="setspeed" data-s="${sp}" class="${UI.speed === sp ? 'on' : ''}">${sp}×</button>`).join('')}<button data-act="tab" data-t="home">모항으로</button></div>`;
+}
+const winOpenFree = () => $('#panel').hidden || window.innerWidth >= 700;
+function render() { syncView(); renderTop(); renderPanel(); voyCard(); if (UI.view === 'art') drawArt(); else if (UI.view !== 'port3d') { drawBadges(); drawShips(); } P3.sync(); }
 
 /* ================= MODALS ================= */
 function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="mbox">${html}</div>`; m.hidden = false; }
@@ -1469,15 +1649,50 @@ function frame(ts) {
     if (!UI.playing) UI.t = Math.min(UI.t, S.day + 0.999);
     if (ticked) render();
   }
-  if (S && UI.view !== 'port3d' && UI.view !== 'art') drawShips();
+  if (S && UI.view !== 'port3d' && UI.view !== 'art') { followTick(); drawBadges(); drawShips(); if (UI.tab === 'map' && !$('#voycard').hidden) voyCardTick(); }
   P3.frame(dt);
   requestAnimationFrame(frame);
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return isValidSave(s) ? s : null; } catch (e) { return null; } }
 
+/* chart gestures: wheel or pinch to zoom, drag to pan; a drag never counts as a click */
+let mapDrag = null, dragEnd = 0;
+const mapPts = new Map();
+function bindMapInput() {
+  const svg = $('#map');
+  svg.addEventListener('wheel', ev => { if (!S || UI.view === 'art' || UI.view === 'port3d') return; ev.preventDefault(); zoomAt(Math.exp(-ev.deltaY * 0.0015), ev.clientX, ev.clientY); }, { passive: false });
+  svg.addEventListener('pointerdown', ev => {
+    mapPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    mapDrag = { x: ev.clientX, y: ev.clientY, vb: UI.vb.slice(), moved: false, d0: null };
+    if (mapPts.size === 2) { const [a, b] = [...mapPts.values()]; mapDrag.d0 = Math.hypot(a.x - b.x, a.y - b.y); mapDrag.cx = (a.x + b.x) / 2; mapDrag.cy = (a.y + b.y) / 2; }
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (!mapDrag || !mapPts.has(ev.pointerId)) return;
+    mapPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    const r = svg.getBoundingClientRect(), [x, y, w, h] = mapDrag.vb;
+    if (mapPts.size === 2 && mapDrag.d0) {
+      const [a, b] = [...mapPts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      const f = d / mapDrag.d0, px = x + (mapDrag.cx - r.left) / r.width * w, py = y + (mapDrag.cy - r.top) / r.height * h;
+      mapDrag.moved = true; UI.follow = null; setVB([px - (px - x) / f, py - (py - y) / f, w / f, h / f]); return;
+    }
+    const dx = ev.clientX - mapDrag.x, dy = ev.clientY - mapDrag.y;
+    if (!mapDrag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!mapDrag.moved) { svg.setPointerCapture(ev.pointerId); svg.classList.add('drag'); }
+    mapDrag.moved = true; UI.follow = null;
+    setVB([x - dx / r.width * w, y - dy / r.height * h, w, h], false);
+  });
+  const end = ev => {
+    mapPts.delete(ev.pointerId);
+    if (mapDrag && mapDrag.moved) { dragEnd = performance.now(); svg.classList.remove('drag'); drawMap(); }
+    if (!mapPts.size) mapDrag = null;
+  };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+}
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
+  if (performance.now() - dragEnd < 250 && el.closest('#map')) return;
+  if (el.dataset.act === 'start' || el.dataset.act === 'continue') BGM.start();
   const a = el.dataset.act, id = Number(el.dataset.id), sh = S && S.ships.find(s => s.id === id);
   switch (a) {
     case 'pickStart': UI.startPick = el.dataset.p; document.querySelectorAll('.starts button').forEach(b => b.classList.toggle('on', b.dataset.p === UI.startPick)); return;
@@ -1493,8 +1708,11 @@ document.addEventListener('click', ev => {
   switch (a) {
     case 'play': setPlaying(!UI.playing); break;
     case 'speed': UI.speed = SPEEDS[(SPEEDS.indexOf(UI.speed) + 1) % SPEEDS.length]; break;
+    case 'setspeed': UI.speed = Number(el.dataset.s); if (!UI.playing) setPlaying(true); break;
     case 'step': setPlaying(false); tick(); UI.t = S.day; break;
-    case 'mapview': UI.mapView = el.dataset.v; UI.view = ''; break;
+    case 'mapview': UI.mapView = el.dataset.v; UI.vb = VIEWS[el.dataset.v].slice(); UI.vbFor = UI.view = ''; UI.follow = null; break;
+    case 'zoom': { const r = $('#map').getBoundingClientRect(); zoomAt(Number(el.dataset.z), r.left + r.width / 2, r.top + r.height / 2); return; }
+    case 'follow': UI.follow = id; UI.ship = id; if (sh && sh.voy) fitRoute(sh); break;
     case 'portview': UI.port3d = el.dataset.v === '3d'; try { localStorage.setItem('shipking-3d', UI.port3d ? '1' : '0'); } catch (e) {} break;
     case 'artgo': if (el.dataset.g === 'capt') document.querySelector('.yard')?.scrollIntoView({ behavior: 'smooth' }); return;
     case 'p3tab': openBld(el.dataset.t); SND.play('click'); break;
@@ -1524,6 +1742,7 @@ document.addEventListener('click', ev => {
       else setPlaying(true);
       break;
     }
+    case 'bgm': BGM.toggle(); break;
     case 'snd': SND.on = !SND.on; try { localStorage.setItem('shipking-snd', SND.on ? '1' : '0'); } catch (e) {} if (SND.on) SND.play('click'); break;
     case 'tab': UI.tab = el.dataset.t; UI.confirm = null; UI.ship = null; if (UI.tab === 'home') { UI.bld = null; UI.homeInfo = false; } if (UI.tab === 'map') UI.mapWin = false; $('#panel').scrollTop = 0; break;
     case 'winclose': if (UI.tab === 'home') { UI.bld = null; UI.homeInfo = false; } else if (UI.tab === 'map') UI.mapWin = false; else { UI.tab = 'home'; UI.ship = null; UI.bld = null; } UI.confirm = null; break;
@@ -1538,6 +1757,7 @@ document.addEventListener('click', ev => {
     case 'layup': if (sh) doLayup(sh); break;
     case 'react': if (sh) doReactivate(sh); break;
     case 'sail': if (sh) doSail(sh, el.dataset.to); break;
+    case 'fuelsail': if (sh) { doRefuel(sh, 1); doSail(sh, el.dataset.to); } break;
     case 'fish': if (sh) doFish(sh); break;
     case 'mode': if (sh) sh.mode = el.dataset.m; break;
     case 'order': doOrder(el.dataset.type); break;
@@ -1562,7 +1782,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'optDay') { UI.dayMode = ev.target.value; try { localStorage.setItem('shipking-day', UI.dayMode); } catch (e) {} renderTop(); }
 });
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S) drawMap(); }, 120); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && S) { save(); setPlaying(false); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S) { save(); setPlaying(false); } if (BGM.ctx) { if (document.hidden) BGM.ctx.suspend(); else if (BGM.on) BGM.ctx.resume(); } });
 document.addEventListener('keydown', ev => { if (ev.code === 'Space' && S && $('#modal').hidden && !/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) { ev.preventDefault(); setPlaying(!UI.playing); } });
 
 // open a building of the port in the home screen (exchange / yard / teahouse)
@@ -1577,12 +1797,17 @@ let p3Ready = false;
 function start(data) {
   try { UI.dayMode = localStorage.getItem('shipking-day') || 'auto'; UI.port3d = localStorage.getItem('shipking-3d') === '1'; } catch (e) {}
   $('#artImg').addEventListener('load', () => { if (S && UI.view === 'art') drawArt(); });
+  bindMapInput();
   new ResizeObserver(() => { if (S && UI.view === 'art') drawArt(); }).observe($('#art'));
   // the engine reports events; the screen decides how to show them
   Object.assign(HOOK, {
     toast, sound: k => SND.play(k), pause: () => setPlaying(false), save,
     era: eraModal, win: winModal, over: overModal,
-    sailed: () => { UI.confirm = null; if (!UI.playing) setPlaying(true); },
+    sailed: sh => {
+      UI.confirm = null; if (!UI.playing) setPlaying(true);
+      // watch the voyage: the chart opens on the route and follows the ship
+      if (sh && sh.voy && UI.watchSail !== false) { UI.tab = 'map'; UI.mapWin = false; UI.ship = sh.id; UI.follow = sh.id; UI.bld = null; UI.homeInfo = false; UI.view = ''; requestAnimationFrame(() => { fitRoute(sh); }); }
+    },
     trip: (sh, t, msg) => {
       const m = UI.metrics; if (m && !m.settle && t.freight > 0) m.settle = Date.now() - m.t0;
       if (!t.auto && (S.tip || S.stats.trips <= 3)) { setPlaying(false); tripModal(sh, t); }
