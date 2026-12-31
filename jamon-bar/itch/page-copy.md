@@ -16,7 +16,7 @@ Put your finger on the screen and pull down and to the left, the way the leg run
 
 In Spain, cutting jamón is a job people train for. The whole thing comes down to one slice: as thin as you can, as long as you can, without breaking it. I couldn't stop thinking about how that must feel in the hand, so I tried to put it on a phone.
 
-- **Five guests a day.** Each one wants a different cut. The regular in the cap says his grandfather cut it thinner.
+- **Five guests a day.** Each one wants a different cut. One of them will tell you his grandfather cut it thinner.
 - **Bones.** The dotted line jumps when there's one ahead. Ride over it. Three hits and you're done.
 - **¡Vamos!** Six good slices in a row and the bar goes wild for eight seconds.
 - **Endless rush**, for when you want one more go.
@@ -50,7 +50,7 @@ Cinque clienti al giorno, ognuno con le sue fisse. Gratis, nel browser, senza pu
 
 ## First devlog: "Why is there a bone in my slicing game"
 
-The first version had no bone. You dragged the knife, a slice came off, you got a score. It felt nice for about a minute, and then it felt like an exercise.
+The first version had no bone to dodge. You dragged the knife, a slice came off, you got a score. It felt nice for about a minute, and then it felt like an exercise.
 
 Nothing could go wrong, that was the problem. So now the clock runs, the guests wait, and the leg has bones in it. The guide line is calm, then it jumps, and you have about half a second to lift the knife. If you've cut six good ones in a row by then, you really don't want to hit it.
 
