@@ -6,7 +6,7 @@
 4. **Pricing** `$0 or donate`, 추천 금액 $2
 5. **Uploads** `finisimo-itch.zip` → "This file will be played in the browser" 체크
 6. **Embed** 960 × 640, "Mobile friendly" 켜기(방향은 Portrait), "Fullscreen button" 켜기, 자동 시작 끄기
-7. **Description** `page-copy.md`의 영어, 스페인어, 이탈리아어 글을 차례로 붙이기
+7. **Description** `page-copy.md`의 영어, 스페인어, 포르투갈어, 이탈리아어 글을 차례로 붙이기
 8. **Genre** Action
 9. **Tags (10개)** cooking, food, arcade, casual, high-score, short, time-management, touch-friendly, satisfying, spain
 10. **AI 사용 표시** "사용함"으로 정직하게 고르기 (코드, 그림, 글)

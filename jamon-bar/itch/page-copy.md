@@ -6,9 +6,10 @@
 ## Short description / tagline
 - EN (use this one on itch.io): Slice it thin. Mind the bone.
 - ES: Córtalo fino. Ojo con el hueso.
+- PT-BR: Corte bem fino. Cuidado com o osso.
 - IT: Taglialo fino. Occhio all'osso.
 
-## Description (English first, then Spanish and Italian, in this order)
+## Description (English first, then Spanish, Portuguese and Italian, in this order)
 
 **One leg of jamón. One long knife. A bar full of people who want it thinner than that.**
 
@@ -24,7 +25,7 @@ In Spain, cutting jamón is a job people train for. The whole thing comes down t
 
 Free, in your browser. No ads. Best with a finger, fine with a mouse. Turn the sound on. On Android the phone should also buzz as the bone gets close.
 
-English, Español, Italiano, 한국어.
+English, Español, Português (Brasil), Italiano, 한국어.
 
 If your best slice was thinner than 0.35 mm, tell me in the comments. If the knife feels wrong on your phone, tell me that too, and which phone it is.
 
@@ -39,6 +40,16 @@ Pon el dedo y desliza en diagonal, siguiendo la pata. La loncha se levanta detr�
 Cinco clientes al día, cada uno con su manía. Seis buenas lonchas seguidas y, ¡vamos!, el bar se viene arriba. Gratis, en el navegador y sin anuncios. Mejor con sonido.
 
 ¿Has bajado de 0,35 mm? Cuéntamelo en los comentarios.
+
+---
+
+**Uma perna de jamón. Uma faca comprida. E um balcão cheio de gente querendo mais fino.**
+
+Encoste o dedo e deslize na diagonal, seguindo a perna. A fatia vai subindo atrás da lâmina. Se correr, rasga. Se afinar demais, parte. E tem osso ali dentro: você vai sentir.
+
+Cinco clientes por dia, cada um com a sua mania. De graça, no navegador e sem anúncios. Com som é melhor.
+
+Passou de 0,35 mm pra baixo? Conta nos comentários.
 
 ---
 
